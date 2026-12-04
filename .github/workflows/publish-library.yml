@@ -69,6 +69,25 @@ jobs:
           (audio / "manifest.json").write_text(json.dumps({"files":files}), encoding="utf-8")
           print(f"Verified {len(files)} MP3 recordings for website publication.")
           PY
+      - name: Stage private PDF reading engine
+        run: |
+          mkdir -p _site/vendor/pdfjs
+          scratch=$(mktemp -d)
+          if npm pack pdfjs-dist@6.5.438 --pack-destination "$scratch" --silent && tar -xzf "$scratch"/pdfjs-dist-6.5.438.tgz -C "$scratch"; then
+            for asset in build cmaps standard_fonts wasm LICENSE; do
+              if [ -e "$scratch/package/$asset" ]; then
+                cp -R "$scratch/package/$asset" _site/vendor/pdfjs/
+              fi
+            done
+            if [ -s _site/vendor/pdfjs/build/pdf.mjs ] && [ -s _site/vendor/pdfjs/build/pdf.worker.mjs ]; then
+              echo "Private in-app PDF engine staged successfully."
+            else
+              echo "::warning::PDF engine missing; browser PDF fallback remains available."
+            fi
+          else
+            echo "::warning::PDF engine download failed; browser PDF fallback remains available."
+          fi
+          rm -rf "$scratch"
       - name: Stage approved complete classic texts
         run: python scripts/stage_classic_texts.py
       - uses: actions/upload-pages-artifact@v3
