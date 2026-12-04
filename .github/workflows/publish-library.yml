@@ -1,0 +1,68 @@
+name: Publish library website and local audio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'voice-studio.js'
+      - 'catalog.js'
+      - '.github/workflows/publish-library.yml'
+  workflow_run:
+    workflows: ["Generate library narration"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: curious-mind-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - name: Stage website and download existing audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site/audio
+          cp index.html catalog.js voice-studio.js _site/
+          touch _site/.nojekyll
+          if gh release view cm-audio-v1 >/dev/null 2>&1; then
+            count=$(gh release view cm-audio-v1 --json assets --jq '[.assets[] | select(.name | endswith(".mp3"))] | length')
+            if [ "$count" -gt 0 ]; then
+              gh release download cm-audio-v1 --pattern '*.mp3' --dir _site/audio
+            fi
+          fi
+      - name: Verify audio and publish availability manifest
+        run: |
+          python - <<'PY'
+          import json, pathlib, subprocess
+          audio = pathlib.Path("_site/audio")
+          files = []
+          for p in sorted(audio.glob("*.mp3")):
+              probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(p)], capture_output=True, text=True)
+              if probe.returncode == 0 and probe.stdout.strip() == "mp3" and p.stat().st_size > 1000:
+                  files.append(p.name)
+              else:
+                  p.unlink()
+          (audio / "manifest.json").write_text(json.dumps({"files":files}), encoding="utf-8")
+          print(f"Verified {len(files)} MP3 recordings for website publication.")
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+      - name: Deploy website with local audio
+        id: deployment
+        uses: actions/deploy-pages@v4
