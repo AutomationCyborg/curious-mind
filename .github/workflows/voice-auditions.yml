@@ -1,0 +1,53 @@
+name: Generate voice auditions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/voice-auditions.yml']
+permissions:
+  contents: write
+concurrency:
+  group: curious-mind-voice-auditions
+  cancel-in-progress: true
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Generate short comparison samples
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: |
+          mkdir -p auditions
+          python - <<'PY'
+          import numpy as np, soundfile as sf, torch, subprocess
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          text = "The rain had stopped. He stood in the doorway, his voice low and deliberate. I told you I would return. She held his gaze, wondering whether to trust the promise or the silence that followed."
+          pipelines = {}
+          for voice in ["af_bella", "am_onyx", "am_fenrir", "am_adam", "bm_george", "bm_daniel"]:
+              lang = voice[0]
+              if lang not in pipelines:
+                  pipelines[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M", device="cpu")
+              parts = [np.asarray(audio, dtype=np.float32) for _, _, audio in pipelines[lang](text, voice=voice, speed=1) if audio is not None]
+              if not parts:
+                  raise RuntimeError("No samples for " + voice)
+              wav = "auditions/" + voice + ".wav"
+              mp3 = "auditions/lab-" + voice + ".mp3"
+              sf.write(wav, np.concatenate(parts), 24000)
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "96k", mp3], check=True)
+              subprocess.run(["gh", "release", "upload", "cm-audio-v1", mp3, "--clobber"], check=True)
+              print("Published audition: " + voice, flush=True)
+          PY
