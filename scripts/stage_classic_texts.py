@@ -1,0 +1,40 @@
+"""Stage approved public-domain English editions; keep original source as fallback."""
+import concurrent.futures
+import json
+import pathlib
+import re
+import urllib.request
+
+BOOKS = {22:308,23:844,25:14522,32:4507,44:10000,46:17405,47:147,50:14474,74:768,75:1260,76:175}
+OUT = pathlib.Path("_site/texts")
+OUT.mkdir(parents=True, exist_ok=True)
+
+def import_book(item):
+    book_id, pg_id = item
+    url = f"https://www.gutenberg.org/cache/epub/{pg_id}/pg{pg_id}.txt"
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent":"CuriousMindLibrary/1.0"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            raw = response.read(8_000_001)
+        if len(raw)>8_000_000:
+            raise ValueError("Text exceeds size limit")
+        text = raw.decode("utf-8-sig").replace("\r\n","\n")
+        start = re.search(r"(?im)^\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*", text)
+        end = re.search(r"(?im)^\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*", text)
+        if not start or not end or end.start() <= start.end():
+            raise ValueError("Missing edition boundaries")
+        body = text[start.end():end.start()].strip()
+        if len(body)<1000:
+            raise ValueError("Incomplete text")
+        # Retain the complete edition with original Gutenberg notices and terms.
+        (OUT/f"{book_id}.txt").write_text(text,encoding="utf-8")
+        print(f"Staged {book_id}: {len(body)} text characters",flush=True)
+        return book_id
+    except Exception as exc:
+        print(f"Book {book_id} import unavailable; keep external source: {exc}",flush=True)
+        return None
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    ready = [i for i in pool.map(import_book, BOOKS.items()) if i is not None]
+(OUT/"manifest.json").write_text(json.dumps({"books":ready}), encoding="utf-8")
+print(f"Verified {len(ready)} complete classic text files for publication.")
