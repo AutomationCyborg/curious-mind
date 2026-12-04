@@ -15,12 +15,12 @@ OUT = ROOT / "audio-output"
 OUT.mkdir(exist_ok=True)
 catalog = (ROOT / "catalog.js").read_text(encoding="utf-8")
 books = json.loads(re.search(r"window\.CURIOUS_BOOKS\s*=\s*(\[.*\])\s*;", catalog, re.S).group(1))
-allowed_voices = ["af_bella","af_kore","af_aoede","af_sarah","af_river","bf_isabella","af_heart","am_michael","am_fenrir","am_eric","am_liam","am_onyx","am_santa","bm_fable","bm_lewis","bm_daniel","bm_george"]
+allowed_voices = ["af_bella","af_kore","af_aoede","af_sarah","af_river","bf_isabella","af_heart","am_michael","am_fenrir","am_eric","am_liam","am_onyx","am_santa","bm_fable","bm_lewis","bm_daniel","bm_george", "am_adam"]
 requested = os.environ.get("CM_VOICES", ",".join(allowed_voices)).split(",")
 voices = [v.strip() for v in requested if v.strip()]
 if not voices or any(v not in allowed_voices for v in voices):
     raise ValueError("Unknown narration voice")
-sample = "Welcome to The Curious Mind. Every story opens a door to another world, and every new idea begins with a little curiosity."
+sample = "The rain had stopped, but the city was still awake. He stood in the doorway, his voice low and deliberate. I told you I would return. She held his gaze, wondering whether to trust the promise or the silence that followed."
 pipelines = {}
 def render(text, voice, path):
     lang = voice[0]
