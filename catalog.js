@@ -197,7 +197,8 @@ window.CURIOUS_BOOKS = [
     "desc": "Three friends and a dog set off on a boating holiday along the Thames. Everyday mishaps and witty digressions make this a classic comic travel story.",
     "url": "https://www.gutenberg.org/ebooks/308",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/three-men-in-a-boat-by-jerome-k-jerome/"
   },
   {
     "id": 23,
@@ -207,7 +208,8 @@ window.CURIOUS_BOOKS = [
     "desc": "A witty stage comedy about mistaken identities, double lives and Victorian social expectations. The complete play is available through Project Gutenberg.",
     "url": "https://www.gutenberg.org/ebooks/844",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/the-importance-of-being-earnest-by-oscar-wilde"
   },
   {
     "id": 24,
@@ -226,7 +228,8 @@ window.CURIOUS_BOOKS = [
     "desc": "An American family moves into a haunted English mansion and refuses to react as the ghost expects. A charming comedy with surprising moments of tenderness.",
     "url": "https://www.gutenberg.org/ebooks/14522",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/the-canterville-ghost-by-oscar-wilde/"
   },
   {
     "id": 26,
@@ -290,7 +293,8 @@ window.CURIOUS_BOOKS = [
     "desc": "Mindset and reflection.",
     "url": "https://www.gutenberg.org/ebooks/4507",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/as-a-man-thinketh-by-james-allen/"
   },
   {
     "id": 33,
@@ -417,7 +421,8 @@ window.CURIOUS_BOOKS = [
     "desc": "Strategy and decision-making.",
     "url": "https://www.gutenberg.org/ebooks/17405",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/the-art-of-war-by-sun-tzu/"
   },
   {
     "id": 47,
@@ -427,7 +432,8 @@ window.CURIOUS_BOOKS = [
     "desc": "Government and political authority.",
     "url": "https://www.gutenberg.org/ebooks/147",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/common-sense-by-thomas-paine/"
   },
   {
     "id": 48,
@@ -455,7 +461,8 @@ window.CURIOUS_BOOKS = [
     "desc": "Science behind everyday objects.",
     "url": "https://www.gutenberg.org/ebooks/14474",
     "kind": "External reading",
-    "free": true
+    "free": true,
+    "audioUrl": "https://librivox.org/the-chemical-history-of-a-candle-by-michael-faraday/"
   },
   {
     "id": 51,
