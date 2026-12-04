@@ -31,10 +31,10 @@ jobs:
         voices:
           - 'af_bella,af_kore,af_aoede,af_sarah'
           - 'af_river,bf_isabella,af_heart,am_michael'
-          - 'am_fenrir,am_eric,am_liam,am_onyx,am_santa'
+          - 'am_fenrir,am_eric,am_liam,am_onyx,am_santa,am_adam'
           - 'bm_fable,bm_lewis,bm_daniel,bm_george'
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
