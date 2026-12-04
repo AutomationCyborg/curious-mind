@@ -9,7 +9,7 @@ on:
       - 'catalog.js'
       - '.github/workflows/publish-library.yml'
   workflow_run:
-    workflows: ["Generate library narration"]
+    workflows: ["Generate library narration", "Generate voice auditions"]
     types: [completed]
     branches: [main]
 permissions:
