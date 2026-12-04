@@ -201,4 +201,4 @@
     "classic": true,
     "gutenberg": 175
   }
-]);})();
+]);for(const b of window.CURIOUS_BOOKS){if(b.kind==="Find e-book"&&!b.url)b.url="https://play.google.com/store/search?q="+encodeURIComponent(b.title+" "+b.author)+"&c=books";}})();
