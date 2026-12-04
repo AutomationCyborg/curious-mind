@@ -13,7 +13,26 @@ concurrency:
   group: curious-mind-narration
   cancel-in-progress: true
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare shared audio release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cm-audio-v1 >/dev/null 2>&1 || gh release create cm-audio-v1 --title "Curious Mind narration" --notes "Kokoro-82M narration of original library text." --latest=false
   generate:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        voices:
+          - 'af_bella,af_kore,af_aoede,af_sarah'
+          - 'af_river,bf_isabella,af_heart,am_michael'
+          - 'am_fenrir,am_eric,am_liam,am_onyx,am_santa'
+          - 'bm_fable,bm_lewis,bm_daniel,bm_george'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -28,10 +47,11 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install 'kokoro==0.9.4' soundfile numpy
       - name: Generate narration
+        env:
+          CM_VOICES: ${{ matrix.voices }}
         run: python scripts/generate_audio.py
       - name: Publish MP3 files to GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view cm-audio-v1 >/dev/null 2>&1 || gh release create cm-audio-v1 --title "Curious Mind narration" --notes "Kokoro-82M generated narration for original library text. Apache-2.0 model." --latest=false
           gh release upload cm-audio-v1 audio-output/*.mp3 --clobber
