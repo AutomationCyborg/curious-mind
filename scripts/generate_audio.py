@@ -1,5 +1,6 @@
 """Generate Kokoro MP3 narration for text we are authorised to host."""
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -14,7 +15,11 @@ OUT = ROOT / "audio-output"
 OUT.mkdir(exist_ok=True)
 catalog = (ROOT / "catalog.js").read_text(encoding="utf-8")
 books = json.loads(re.search(r"window\.CURIOUS_BOOKS\s*=\s*(\[.*\])\s*;", catalog, re.S).group(1))
-voices = ["af_bella", "af_heart", "am_michael", "bm_george"]
+allowed_voices = ["af_bella","af_kore","af_aoede","af_sarah","af_river","bf_isabella","af_heart","am_michael","am_fenrir","am_eric","am_liam","am_onyx","am_santa","bm_fable","bm_lewis","bm_daniel","bm_george"]
+requested = os.environ.get("CM_VOICES", ",".join(allowed_voices)).split(",")
+voices = [v.strip() for v in requested if v.strip()]
+if not voices or any(v not in allowed_voices for v in voices):
+    raise ValueError("Unknown narration voice")
 sample = "Welcome to The Curious Mind. Every story opens a door to another world, and every new idea begins with a little curiosity."
 pipelines = {}
 def render(text, voice, path):
