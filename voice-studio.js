@@ -75,34 +75,34 @@ const voices=[
     "Adam — US male · Deep voice candidate"
   ]
 ];
-const base="https://github.com/AutomationCyborg/curious-mind/releases/download/cm-audio-v1/";
-let active=null;
-function stop(){if(active){active.pause();active.removeAttribute("src");active.load();active=null}}
+const base=new URL("./audio/",document.baseURI);
+let active=null, playbackTimer=null;const manifest=fetch(new URL('manifest.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>new Set(Array.isArray(m.files)?m.files:[])).catch(()=>new Set());function clearTimer(){clearTimeout(playbackTimer);playbackTimer=null}
+function stop(){clearTimer();if(active){active.pause();active.removeAttribute("src");active.load();active=null}}
 window.cmStopNeural=stop;
 window.cmAttachNeural=function(book){
  const panel=document.getElementById("audioPanel");if(!panel||!book.body)return;
- panel.innerHTML='<div class="eyebrow">Listen to this book</div><strong>Choose your narrator</strong><label for="neuralVoice">English voice</label><select id="neuralVoice"></select><label for="neuralRate">Playback speed</label><select id="neuralRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><div class="audio-actions"><button type="button" id="neuralPreview">Preview voice</button><button type="button" class="primary" id="neuralPlay">▶ Listen to book</button><button type="button" id="neuralStop">Stop</button></div><audio id="neuralAudio" controls preload="none" style="width:100%" aria-label="Book narration"></audio><p id="neuralStatus" role="status" class="muted">Choose a voice and press Listen. No AI model download is needed.</p><small>English narration generated using Kokoro-82M. AI-generated audio may occasionally mispronounce words.</small>';
+ panel.innerHTML='<div class="eyebrow">Listen to this book</div><strong>Choose your narrator</strong><label for="neuralVoice">English voice</label><select id="neuralVoice"></select><label for="neuralRate">Playback speed</label><select id="neuralRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><div class="audio-actions"><button type="button" id="neuralPreview">Preview voice</button><button type="button" class="primary" id="neuralPlay">▶ Listen to book</button><button type="button" id="neuralStop">Stop</button></div><audio id="neuralAudio" controls preload="none" style="width:100%" aria-label="Book narration"></audio><p id="neuralStatus" role="status" class="muted">Checking available recordings…</p><small>English narration generated using Kokoro-82M. AI-generated audio may occasionally mispronounce words.</small>';
  const $=id=>document.getElementById(id),selector=$("neuralVoice"),rate=$("neuralRate"),audio=$("neuralAudio"),status=$("neuralStatus");
  for(const [id,label] of voices)selector.add(new Option(label,id));
  try{const pref=localStorage.getItem("cm-listen-voice");selector.value=voices.some(v=>v[0]===pref)?pref:"af_bella";const speed=localStorage.getItem("cm-listen-rate");if([...rate.options].some(o=>o.value===speed))rate.value=speed}catch{selector.value="af_bella"}
- let mode=null,loadedVoice=null;
- function clear(){audio.pause();audio.removeAttribute("src");audio.load();mode=null;loadedVoice=null}
- selector.onchange=()=>{clear();try{localStorage.setItem("cm-listen-voice",selector.value)}catch{}status.textContent="Voice selected. Preview it or listen to the book."};
+ let mode=null,loadedVoice=null,available=new Set();const previewButton=$('neuralPreview'),playButton=$('neuralPlay');previewButton.disabled=true;playButton.disabled=true;function fileFor(kind){return (kind==='preview'?'preview-'+selector.value:'book-'+book.id+'-'+selector.value)+'.mp3'}function refresh(){previewButton.disabled=!available.has(fileFor('preview'));playButton.disabled=!available.has(fileFor('book'));status.textContent=playButton.disabled?(previewButton.disabled?'This voice is not published yet. Choose an available narrator or read the book.':'Voice preview ready; full book recording is not published yet.'):'Recording ready. Press Listen.';for(const opt of selector.options){const ready=available.has('book-'+book.id+'-'+opt.value+'.mp3'),sample=available.has('preview-'+opt.value+'.mp3');opt.textContent=voices.find(v=>v[0]===opt.value)[1]+(ready?' · Ready':sample?' · Preview only':' · Not ready')}}manifest.then(files=>{available=files;if(!available.has(fileFor('book'))){const ready=voices.find(v=>available.has('book-'+book.id+'-'+v[0]+'.mp3'));if(ready)selector.value=ready[0]}refresh()});
+ function clear(){clearTimer();audio.pause();audio.removeAttribute("src");audio.load();mode=null;loadedVoice=null}
+ selector.onchange=()=>{clear();try{localStorage.setItem("cm-listen-voice",selector.value)}catch{}refresh()};
  rate.onchange=()=>{audio.playbackRate=Number(rate.value);try{localStorage.setItem("cm-listen-rate",rate.value)}catch{}};
  audio.onloadedmetadata=()=>{audio.playbackRate=Number(rate.value)};
- audio.onplaying=()=>{status.textContent=mode==="preview"?"Playing voice sample.":"Playing book narration."};
- audio.onended=()=>{status.textContent=mode==="preview"?"Voice sample finished.":"Narration complete."};
- audio.onerror=()=>{if(mode)status.textContent="This recording is not available yet or could not load. Please try again after the audio files are published. You can still read the book."};
+ audio.onplaying=()=>{clearTimer();status.textContent=mode==="preview"?"Playing voice sample.":"Playing book narration."};
+ audio.onended=()=>{clearTimer();status.textContent=mode==="preview"?"Voice sample finished.":"Narration complete."};
+ audio.onerror=()=>{clearTimer();if(mode)status.textContent="Recording could not load. Try again or choose another available voice."};
  function play(kind){
   const id=selector.value;
-  if(!voices.some(v=>v[0]===id))return;
+  if(!voices.some(v=>v[0]===id)||!available.has(fileFor(kind)))return;
   if(active&&active!==audio)stop();
   active=audio;
   if(mode!==kind||loadedVoice!==id||!audio.getAttribute("src")){
-   mode=kind;loadedVoice=id;audio.src=base+(kind==="preview"?"preview-"+id:"book-"+book.id+"-"+id)+".mp3";audio.playbackRate=Number(rate.value);
+   mode=kind;loadedVoice=id;audio.src=new URL(fileFor(kind),base).href;audio.playbackRate=Number(rate.value);
   }
-  status.textContent="Loading recording…";
-  const p=audio.play();if(p&&p.catch)p.catch(()=>{if(!audio.error&&mode)status.textContent="Press Play on the audio controls to start."});
+  status.textContent="Loading recording…";clearTimer();playbackTimer=setTimeout(()=>{if(active===audio&&mode){clear();status.textContent="Connection timed out. Press Listen to retry or choose another voice."}},12000);
+  const p=audio.play();if(p&&p.catch)p.catch(()=>{if(!audio.error&&mode){clearTimer();status.textContent="Press Play on the audio controls to start."}});
  }
  $("neuralPreview").onclick=()=>play("preview");$("neuralPlay").onclick=()=>play("book");$("neuralStop").onclick=()=>{clear();status.textContent="Playback stopped."};
 };
