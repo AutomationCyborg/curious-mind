@@ -2,10 +2,78 @@
 (function(){
 "use strict";
 const voices=[
-["af_bella","Bella — US female"],
-["af_heart","Heart — US female"],
-["am_michael","Michael — US male"],
-["bm_george","George — UK male"]
+  [
+    "af_bella",
+    "Bella — US female"
+  ],
+  [
+    "af_kore",
+    "Kore — US female"
+  ],
+  [
+    "af_aoede",
+    "Aoede — US female"
+  ],
+  [
+    "af_sarah",
+    "Sarah — US female"
+  ],
+  [
+    "af_river",
+    "River — US female"
+  ],
+  [
+    "bf_isabella",
+    "Isabella — UK female"
+  ],
+  [
+    "af_heart",
+    "Heart — US female"
+  ],
+  [
+    "am_michael",
+    "Michael — US male"
+  ],
+  [
+    "am_fenrir",
+    "Fenrir — US male · Suspense"
+  ],
+  [
+    "am_eric",
+    "Eric — US male"
+  ],
+  [
+    "am_liam",
+    "Liam — US male"
+  ],
+  [
+    "am_onyx",
+    "Onyx — US male · Low register"
+  ],
+  [
+    "am_santa",
+    "Santa — US male"
+  ],
+  [
+    "bm_fable",
+    "Fable — UK male"
+  ],
+  [
+    "bm_lewis",
+    "Lewis — UK male"
+  ],
+  [
+    "bm_daniel",
+    "Daniel — UK male"
+  ],
+  [
+    "bm_george",
+    "George — UK male"
+  ],
+  [
+    "am_adam",
+    "Adam — US male · Deep voice candidate"
+  ]
 ];
 const base="https://github.com/AutomationCyborg/curious-mind/releases/download/cm-audio-v1/";
 let active=null;
