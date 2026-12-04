@@ -76,11 +76,11 @@ const voices=[
   ]
 ];
 const base=new URL("./audio/",document.baseURI);
-let active=null, playbackTimer=null;const manifestAbort=new AbortController();const manifestTimeout=setTimeout(()=>manifestAbort.abort(),8000);const manifest=fetch(new URL('manifest.json',base),{cache:'no-cache',signal:manifestAbort.signal}).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>new Set(Array.isArray(m.files)?m.files:[])).catch(()=>new Set()).finally(()=>clearTimeout(manifestTimeout));function clearTimer(){clearTimeout(playbackTimer);playbackTimer=null}
+let active=null, playbackTimer=null;const manifestAbort=new AbortController();const manifestTimeout=setTimeout(()=>manifestAbort.abort(),8000);const manifest=fetch(new URL('manifest.json',base),{cache:'no-cache',signal:manifestAbort.signal}).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>new Set(Array.isArray(m.files)?m.files:[])).catch(()=>new Set()).finally(()=>clearTimeout(manifestTimeout));window.cmAudioManifest=manifest;function clearTimer(){clearTimeout(playbackTimer);playbackTimer=null}
 function stop(){clearTimer();if(active){active.pause();active.removeAttribute("src");active.load();active=null}}
 window.cmStopNeural=stop;
 window.cmAttachNeural=function(book){
- const panel=document.getElementById("audioPanel");if(!panel||!book.body)return;
+ const panel=document.getElementById("audioPanel");if(!panel||!(book.body||book.gutenberg))return;
  panel.innerHTML='<div class="eyebrow">Listen to this book</div><strong>Choose your narrator</strong><label for="neuralVoice">English voice</label><select id="neuralVoice"></select><label for="neuralRate">Playback speed</label><select id="neuralRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><div class="audio-actions"><button type="button" id="neuralPreview">Preview voice</button><button type="button" class="primary" id="neuralPlay">▶ Listen to book</button><button type="button" id="neuralStop">Stop</button></div><audio id="neuralAudio" controls preload="none" style="width:100%" aria-label="Book narration"></audio><p id="neuralStatus" role="status" class="muted">Checking available recordings…</p><small>English narration generated using Kokoro-82M. AI-generated audio may occasionally mispronounce words.</small>';
  const $=id=>document.getElementById(id),selector=$("neuralVoice"),rate=$("neuralRate"),audio=$("neuralAudio"),status=$("neuralStatus");
  for(const [id,label] of voices)selector.add(new Option(label,id));
