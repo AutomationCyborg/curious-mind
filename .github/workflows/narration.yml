@@ -1,0 +1,37 @@
+name: Generate library narration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'catalog.js'
+      - 'scripts/generate_audio.py'
+      - '.github/workflows/narration.yml'
+permissions:
+  contents: write
+concurrency:
+  group: curious-mind-narration
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Generate narration
+        run: python scripts/generate_audio.py
+      - name: Publish MP3 files to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cm-audio-v1 >/dev/null 2>&1 || gh release create cm-audio-v1 --title "Curious Mind narration" --notes "Kokoro-82M generated narration for original library text. Apache-2.0 model." --latest=false
+          gh release upload cm-audio-v1 audio-output/*.mp3 --clobber
