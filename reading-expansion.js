@@ -202,3 +202,374 @@
     "gutenberg": 175
   }
 ]);for(const b of window.CURIOUS_BOOKS){if(b.kind==="Find e-book"&&!b.url)b.url="https://play.google.com/store/search?q="+encodeURIComponent(b.title+" "+b.author)+"&c=books";}})();
+
+/* Additional reading-list metadata only. No private documents or sharing links. */
+window.CURIOUS_BOOKS.push(...[
+  {
+    "id": 77,
+    "title": "Nocticadia",
+    "author": "Keri Lake",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Nocticadia%20Keri%20Lake&c=books",
+    "adult": true
+  },
+  {
+    "id": 78,
+    "title": "Dom",
+    "author": "S. J. Tilly",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Dom%20S.%20J.%20Tilly&c=books",
+    "adult": true
+  },
+  {
+    "id": 79,
+    "title": "King",
+    "author": "S. J. Tilly",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=King%20S.%20J.%20Tilly&c=books",
+    "adult": true
+  },
+  {
+    "id": 80,
+    "title": "Nero",
+    "author": "S. J. Tilly",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Nero%20S.%20J.%20Tilly&c=books",
+    "adult": true
+  },
+  {
+    "id": 81,
+    "title": "Phobia",
+    "author": "Keri Lake",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Phobia%20Keri%20Lake&c=books",
+    "adult": true
+  },
+  {
+    "id": 82,
+    "title": "Salt in the Wound",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Salt%20in%20the%20Wound%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 83,
+    "title": "Bitter Burn",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Bitter%20Burn%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 84,
+    "title": "Honey Cut",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Honey%20Cut%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 85,
+    "title": "Salt Kiss",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Salt%20Kiss%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 86,
+    "title": "Bared to You",
+    "author": "Sylvia Day",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Bared%20to%20You%20Sylvia%20Day&c=books",
+    "adult": true
+  },
+  {
+    "id": 87,
+    "title": "One with You",
+    "author": "Sylvia Day",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=One%20with%20You%20Sylvia%20Day&c=books",
+    "adult": true
+  },
+  {
+    "id": 88,
+    "title": "Captivated by You",
+    "author": "Sylvia Day",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Captivated%20by%20You%20Sylvia%20Day&c=books",
+    "adult": true
+  },
+  {
+    "id": 89,
+    "title": "Entwined with You",
+    "author": "Sylvia Day",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Entwined%20with%20You%20Sylvia%20Day&c=books",
+    "adult": true
+  },
+  {
+    "id": 90,
+    "title": "Reflected in You",
+    "author": "Sylvia Day",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Reflected%20in%20You%20Sylvia%20Day&c=books",
+    "adult": true
+  },
+  {
+    "id": 91,
+    "title": "The Queen",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Queen%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 92,
+    "title": "The Saint",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Saint%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 93,
+    "title": "The King",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20King%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 94,
+    "title": "The Virgin",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Virgin%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 95,
+    "title": "The Mistress",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Mistress%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 96,
+    "title": "The Prince",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Prince%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 97,
+    "title": "The Angel",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Angel%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 98,
+    "title": "The Siren",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Siren%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 99,
+    "title": "The Pearl",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Pearl%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 100,
+    "title": "The Rose",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Rose%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 101,
+    "title": "Little Red Riding Crop",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Little%20Red%20Riding%20Crop%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 102,
+    "title": "The Red",
+    "author": "Tiffany Reisz",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Red%20Tiffany%20Reisz&c=books",
+    "adult": true
+  },
+  {
+    "id": 103,
+    "title": "Devil",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Devil%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 104,
+    "title": "Saint",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Saint%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 105,
+    "title": "Gloria",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Gloria%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 106,
+    "title": "Midnight Mass",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Midnight%20Mass%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 107,
+    "title": "Priest",
+    "author": "Sierra Simone",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Priest%20Sierra%20Simone&c=books",
+    "adult": true
+  },
+  {
+    "id": 108,
+    "title": "The Housemaid’s Wedding",
+    "author": "Freida McFadden",
+    "genre": "Thriller & mystery",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Housemaid%E2%80%99s%20Wedding%20Freida%20McFadden&c=books"
+  },
+  {
+    "id": 109,
+    "title": "The Call of Crowns",
+    "author": "Chinaza Bado",
+    "genre": "Fiction",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Call%20of%20Crowns%20Chinaza%20Bado&c=books"
+  },
+  {
+    "id": 110,
+    "title": "Kissed by a Demon",
+    "author": "Rosalyn Stirling",
+    "genre": "Adult romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Kissed%20by%20a%20Demon%20Rosalyn%20Stirling&c=books",
+    "adult": true
+  },
+  {
+    "id": 111,
+    "title": "The Annihilator",
+    "author": "RuNyx",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Annihilator%20RuNyx&c=books",
+    "adult": true
+  },
+  {
+    "id": 112,
+    "title": "Hans",
+    "author": "S. J. Tilly",
+    "genre": "Dark romance",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=Hans%20S.%20J.%20Tilly&c=books",
+    "adult": true
+  },
+  {
+    "id": 113,
+    "title": "The Housemaid’s Secret",
+    "author": "Freida McFadden",
+    "genre": "Thriller & mystery",
+    "desc": "Reading-list title. Open your own local copy or find a licensed edition.",
+    "kind": "Find e-book",
+    "url": "https://play.google.com/store/search?q=The%20Housemaid%E2%80%99s%20Secret%20Freida%20McFadden&c=books"
+  }
+]);
