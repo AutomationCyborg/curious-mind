@@ -76,7 +76,7 @@ const voices=[
   ]
 ];
 const base=new URL("./audio/",document.baseURI);
-let active=null, playbackTimer=null;const manifest=fetch(new URL('manifest.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>new Set(Array.isArray(m.files)?m.files:[])).catch(()=>new Set());function clearTimer(){clearTimeout(playbackTimer);playbackTimer=null}
+let active=null, playbackTimer=null;const manifestAbort=new AbortController();const manifestTimeout=setTimeout(()=>manifestAbort.abort(),8000);const manifest=fetch(new URL('manifest.json',base),{cache:'no-cache',signal:manifestAbort.signal}).then(r=>{if(!r.ok)throw Error('Audio manifest unavailable');return r.json()}).then(m=>new Set(Array.isArray(m.files)?m.files:[])).catch(()=>new Set()).finally(()=>clearTimeout(manifestTimeout));function clearTimer(){clearTimeout(playbackTimer);playbackTimer=null}
 function stop(){clearTimer();if(active){active.pause();active.removeAttribute("src");active.load();active=null}}
 window.cmStopNeural=stop;
 window.cmAttachNeural=function(book){
