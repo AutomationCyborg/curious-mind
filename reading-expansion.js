@@ -688,3 +688,5 @@ window.CURIOUS_BOOKS.push(...[
     "url": "https://www.gutenberg.org/ebooks/1184"
   }
 ]);
+
+Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===25),{kind:'Find e-book'});
