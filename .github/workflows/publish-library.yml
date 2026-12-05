@@ -9,10 +9,11 @@ on:
       - 'catalog.js'
       - 'reading-expansion.js'
       - 'classic-reader.js'
+      - 'editorials/**'
       - 'scripts/stage_classic_texts.py'
       - '.github/workflows/publish-library.yml'
   workflow_run:
-    workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration", "Generate segmented narration"]
+    workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration", "Generate segmented narration", "Generate editorial narration"]
     types: [completed]
     branches: [main]
 permissions:
@@ -105,6 +106,29 @@ jobs:
             echo "::warning::PDF engine download failed; browser PDF fallback remains available."
           fi
           rm -rf "$scratch"
+      - name: Validate and stage complete original articles
+        run: |
+          python - <<'PY'
+          import json, pathlib, re
+          from urllib.parse import urlparse
+          ids = [26,27,28,29,30,31,37,38,39,40,41,42,43,45,48,49]
+          out = pathlib.Path("_site/editorials")
+          out.mkdir(parents=True, exist_ok=True)
+          total = 0
+          for ident in ids:
+              src = pathlib.Path(f"editorials/{ident}.json")
+              article = json.loads(src.read_text(encoding="utf-8"))
+              words = len(re.sub(r"(?m)^## ", "", article["body"]).split())
+              assert article["id"] == ident and article["author"] == "The Curious Mind"
+              assert 1000 <= words <= 2000 and article["sourceAuthor"]
+              assert urlparse(article["source"]).scheme == "https"
+              article["wordCount"] = words
+              (out / src.name).write_text(json.dumps(article,ensure_ascii=False),encoding="utf-8")
+              total += words
+              print(f"Validated article {ident}: {words} words")
+          (out / "manifest.json").write_text(json.dumps({"books":ids}), encoding="utf-8")
+          print(f"Verified {len(ids)} original articles, {total} words.")
+          PY
       - name: Stage approved complete classic texts
         run: python scripts/stage_classic_texts.py
       - uses: actions/upload-pages-artifact@v3
