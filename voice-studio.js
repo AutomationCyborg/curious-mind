@@ -106,4 +106,37 @@ window.cmAttachNeural=function(book){
  }
  $("neuralPreview").onclick=()=>play("preview");$("neuralPlay").onclick=()=>play("book");$("neuralStop").onclick=()=>{clear();status.textContent="Playback stopped."};
 };
+
+const attachWhole=window.cmAttachNeural;
+window.cmAttachNeural=function(book){
+ const panel=document.getElementById("audioPanel");if(!panel)return;
+ if(book.body||book.gutenberg)attachWhole(book);
+ manifest.then(files=>{
+  if(!panel.isConnected||document.getElementById("audioPanel")!==panel)return;
+  const groups=new Map();
+  for(const name of files){const m=/^part-(\d+)-((?:af|am|bf|bm)_[a-z]+)-(\d{4})-of-(\d{4})\.mp3$/.exec(name);if(!m||Number(m[1])!==book.id)continue;const k=m[2]+":"+m[4];if(!groups.has(k))groups.set(k,{voice:m[2],total:Number(m[4]),parts:new Map()});groups.get(k).parts.set(Number(m[3]),name)}
+  const group=[...groups.values()].filter(g=>g.parts.has(1)).sort((a,b)=>b.parts.size-a.parts.size)[0];if(!group)return;
+  const complete=group.parts.size===group.total&&Array.from({length:group.total},(_,i)=>group.parts.has(i+1)).every(Boolean);
+  panel.innerHTML='<div class="eyebrow">Audiobook · English</div><strong id="partVoice"></strong><p class="muted" id="partProgress"></p><label for="partSelect">Select part</label><select id="partSelect"></select><label for="partRate">Playback speed</label><select id="partRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><div class="audio-actions"><button type="button" id="partPrev">Previous</button><button type="button" class="primary" id="partPlay">Play part</button><button type="button" id="partNext">Next</button></div><audio id="partAudio" controls preload="none" style="width:100%"></audio><p id="partStatus" role="status"></p><small>AI-narrated public-domain edition; the selected Drive PDF may use a different edition.</small>';
+  const q=id=>panel.querySelector("#"+id),select=q("partSelect"),audio=q("partAudio"),rate=q("partRate"),status=q("partStatus"),key="cm-part-"+book.id+"-"+group.voice;
+  q("partVoice").textContent=voices.find(v=>v[0]===group.voice)?.[1]||group.voice;
+  q("partProgress").textContent=complete?"Complete audiobook · "+group.total+" parts":group.parts.size+" of "+group.total+" parts available · recording in progress";
+  for(let i=1;i<=group.total;i++){const opt=new Option("Part "+i+(group.parts.has(i)?"":" · pending"),String(i));opt.disabled=!group.parts.has(i);select.add(opt)}
+  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}");const speed=localStorage.getItem("cm-listen-rate");if([...rate.options].some(o=>o.value===speed))rate.value=speed}catch{}
+  select.value=group.parts.has(Number(saved.part))?String(saved.part):"1";
+  let loaded=0,pendingSeek=0;
+  function save(){if(loaded)try{localStorage.setItem(key,JSON.stringify({part:loaded,time:audio.currentTime||0}))}catch{}}
+  function buttons(){const n=Number(select.value);q("partPrev").disabled=!group.parts.has(n-1);q("partNext").disabled=!group.parts.has(n+1)}
+  function loadPart(play,resume=false){const n=Number(select.value);if(!group.parts.has(n))return;if(active&&active!==audio)stop();active=audio;
+   if(loaded!==n||!audio.getAttribute("src")){save();loaded=n;pendingSeek=resume&&Number(saved.part)===n?Math.max(0,Number(saved.time)||0):0;audio.src="https://github.com/AutomationCyborg/curious-mind/releases/download/cm-audio-parts-v1/"+encodeURIComponent(group.parts.get(n));audio.playbackRate=Number(rate.value)}
+   buttons();status.textContent="Part "+n+" of "+group.total;if(play)audio.play().catch(()=>{status.textContent="Press Play on the audio controls to resume."})
+  }
+  audio.onloadedmetadata=()=>{audio.playbackRate=Number(rate.value);if(pendingSeek&&pendingSeek<audio.duration)audio.currentTime=pendingSeek;pendingSeek=0};
+  audio.ontimeupdate=save;audio.onpause=save;
+  audio.onended=()=>{const next=loaded+1;if(group.parts.has(next)){select.value=String(next);loadPart(true)}else{status.textContent=loaded===group.total?"Narration complete.":"Next part is not published yet.";save()}};
+  audio.onerror=()=>{status.textContent="Audio could not load. Press Play to retry.";loaded=0};
+  select.onchange=()=>{loadPart(false);buttons()};rate.onchange=()=>{audio.playbackRate=Number(rate.value);try{localStorage.setItem("cm-listen-rate",rate.value)}catch{}};
+  q("partPlay").onclick=()=>loadPart(true,loaded===0);q("partPrev").onclick=()=>{select.value=String(Number(select.value)-1);loadPart(true)};q("partNext").onclick=()=>{select.value=String(Number(select.value)+1);loadPart(true)};buttons();status.textContent="Press Play to stream the selected part.";
+ });
+};
 })();
