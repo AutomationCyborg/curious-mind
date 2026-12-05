@@ -1,0 +1,71 @@
+name: Generate segmented narration
+on:
+  workflow_dispatch:
+    inputs:
+      book_matrix:
+        description: 'JSON array of approved catalog book IDs'
+        required: true
+        default: '[120,117,114,119,115,116,118,122,123,124]'
+        type: string
+      start:
+        description: 'First part number'
+        default: '1'
+        type: string
+      count:
+        description: 'Maximum parts per book (1–12)'
+        default: '1'
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/segmented-narration.yml'
+permissions:
+  contents: write
+concurrency:
+  group: curious-mind-segmented-narration
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare streaming audio release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release view cm-audio-parts-v1 >/dev/null 2>&1 || gh release create cm-audio-parts-v1 --title "Curious Mind segmented narration" --notes "Validated mono MP3 parts of approved public-domain editions. Partial recordings are labeled." --latest=false
+  generate:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        book: ${{ fromJSON(inputs.book_matrix || '[120,117,114,119,115,116,118,122,123,124]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Generate and validate bounded batch
+        env:
+          BOOK: ${{ matrix.book }}
+          START: ${{ inputs.start || '1' }}
+          COUNT: ${{ inputs.count || '1' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ] && [ "$BOOK" = 120 ]; then COUNT=12; fi
+          python scripts/generate_segmented_audio.py --book "$BOOK" --start "$START" --count "$COUNT"
+      - name: Publish validated streaming segments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if compgen -G 'segmented-audio-output/*.mp3' >/dev/null; then
+            gh release upload cm-audio-parts-v1 segmented-audio-output/*.mp3 --clobber
+          fi
