@@ -1,0 +1,75 @@
+name: Generate editorial narration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/editorial-narration.yml'
+permissions:
+  contents: write
+concurrency:
+  group: curious-mind-editorial-narration
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure streaming release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release view cm-audio-parts-v1 >/dev/null 2>&1 || gh release create cm-audio-parts-v1 --title "Curious Mind segmented narration" --notes "Validated speech-optimized MP3 parts." --latest=false
+  generate:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - ids: '26 27 28 29'
+            voice: af_bella
+          - ids: '30 31 37 38'
+            voice: am_onyx
+          - ids: '39 40 41 42'
+            voice: af_bella
+          - ids: '43 45 48 49'
+            voice: am_onyx
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU audio engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Generate only missing complete article recordings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ matrix.ids }}
+          VOICE: ${{ matrix.voice }}
+        run: |
+          gh release view cm-audio-parts-v1 --json assets --jq '.assets[].name' > /tmp/existing-audio
+          missing=()
+          for id in $IDS; do
+            if ! grep -Fxq "part-$id-$VOICE-0001-of-0001.mp3" /tmp/existing-audio; then
+              missing+=("$id")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            python scripts/generate_editorial_audio.py --ids "${missing[@]}" --voice "$VOICE"
+          else
+            echo "All recordings for this batch already exist."
+          fi
+      - name: Publish validated complete recordings
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if compgen -G 'editorial-audio-output/*.mp3' >/dev/null; then
+            gh release upload cm-audio-parts-v1 editorial-audio-output/*.mp3 --clobber
+          fi
