@@ -12,7 +12,7 @@ on:
       - 'scripts/stage_classic_texts.py'
       - '.github/workflows/publish-library.yml'
   workflow_run:
-    workflows: ["Generate library narration", "Generate voice auditions"]
+    workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration"]
     types: [completed]
     branches: [main]
 permissions:
