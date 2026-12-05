@@ -12,7 +12,7 @@ on:
       - 'scripts/stage_classic_texts.py'
       - '.github/workflows/publish-library.yml'
   workflow_run:
-    workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration"]
+    workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration", "Generate segmented narration"]
     types: [completed]
     branches: [main]
 permissions:
@@ -69,6 +69,23 @@ jobs:
           (audio / "manifest.json").write_text(json.dumps({"files":files}), encoding="utf-8")
           print(f"Verified {len(files)} MP3 recordings for website publication.")
           PY
+      - name: Add streaming segment inventory without downloading audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view cm-audio-parts-v1 >/dev/null 2>&1; then
+            gh release view cm-audio-parts-v1 --json assets > /tmp/cm-parts.json
+            python - <<'PY'
+          import json,re,pathlib
+          p=pathlib.Path("_site/audio/manifest.json")
+          data=json.loads(p.read_text())
+          assets=json.loads(pathlib.Path("/tmp/cm-parts.json").read_text())["assets"]
+          parts=[a["name"] for a in assets if re.fullmatch(r"part-\d+-(?:af|am|bf|bm)_[a-z]+-\d{4}-of-\d{4}\.mp3",a["name"]) and a["size"]>1000]
+          data["files"]+=sorted(set(parts))
+          p.write_text(json.dumps(data))
+          print(f"Indexed {len(parts)} remote narration parts without copying audio.")
+          PY
+          fi
       - name: Stage private PDF reading engine
         run: |
           mkdir -p _site/vendor/pdfjs
