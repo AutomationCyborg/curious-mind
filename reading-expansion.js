@@ -573,3 +573,118 @@ window.CURIOUS_BOOKS.push(...[
     "url": "https://play.google.com/store/search?q=The%20Housemaid%E2%80%99s%20Secret%20Freida%20McFadden&c=books"
   }
 ]);
+
+window.CURIOUS_BOOKS.push(...[
+  {
+    "id": 114,
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "genre": "Romance",
+    "desc": "Elizabeth Bennet and Mr Darcy navigate social expectations, pride and mistaken judgments.",
+    "kind": "Find e-book",
+    "gutenberg": 1342,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/1342"
+  },
+  {
+    "id": 115,
+    "title": "The Enchanted April",
+    "author": "Elizabeth von Arnim",
+    "genre": "Romance",
+    "desc": "Four women escape their routines at an Italian castle.",
+    "kind": "Find e-book",
+    "gutenberg": 16389,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/16389"
+  },
+  {
+    "id": 116,
+    "title": "The Time Machine & The Invisible Man",
+    "author": "H. G. Wells",
+    "genre": "Science & technology",
+    "desc": "Two classic science-fiction novels in a combined edition.",
+    "kind": "Find e-book"
+  },
+  {
+    "id": 117,
+    "title": "The Prince",
+    "author": "Niccolò Machiavelli",
+    "genre": "Politics & power",
+    "desc": "A classic examination of political leadership and power.",
+    "kind": "Find e-book",
+    "gutenberg": 1232,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/1232"
+  },
+  {
+    "id": 118,
+    "title": "The Republic",
+    "author": "Plato",
+    "genre": "Philosophy",
+    "desc": "A philosophical dialogue about justice, education and the ideal state.",
+    "kind": "Find e-book",
+    "gutenberg": 1497,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/1497"
+  },
+  {
+    "id": 119,
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "genre": "Thriller & mystery",
+    "desc": "An epistolary Gothic novel about Count Dracula and those who oppose him.",
+    "kind": "Find e-book",
+    "gutenberg": 345,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/345"
+  },
+  {
+    "id": 120,
+    "title": "The Red-Headed League",
+    "author": "Arthur Conan Doyle",
+    "genre": "Thriller & mystery",
+    "desc": "A Sherlock Holmes short story involving a strange employment offer.",
+    "kind": "Find e-book"
+  },
+  {
+    "id": 121,
+    "title": "The New Annotated Sherlock Holmes, Volume 3",
+    "author": "Arthur Conan Doyle",
+    "genre": "Thriller & mystery",
+    "desc": "The annotated collection of the Holmes novels, edited by Leslie S. Klinger.",
+    "kind": "Find e-book"
+  },
+  {
+    "id": 122,
+    "title": "The Diary of a Nobody",
+    "author": "George and Weedon Grossmith",
+    "genre": "Comedy",
+    "desc": "A satirical diary of the everyday life of Charles Pooter.",
+    "kind": "Find e-book",
+    "gutenberg": 1026,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/1026"
+  },
+  {
+    "id": 123,
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "genre": "Fiction",
+    "desc": "A Gothic novel about beauty, conscience and a mysterious portrait.",
+    "kind": "Find e-book",
+    "gutenberg": 174,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/174"
+  },
+  {
+    "id": 124,
+    "title": "The Count of Monte Cristo",
+    "author": "Alexandre Dumas",
+    "genre": "Fiction",
+    "desc": "A sprawling novel of betrayal, imprisonment, escape and revenge.",
+    "kind": "Find e-book",
+    "gutenberg": 1184,
+    "free": true,
+    "url": "https://www.gutenberg.org/ebooks/1184"
+  }
+]);
