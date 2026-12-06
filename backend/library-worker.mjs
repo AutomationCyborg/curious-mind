@@ -8,7 +8,7 @@ let cachedToken=null,expires=0,tokenIdentity=null;
 const enc=new TextEncoder();
 function b64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function json64(value){return b64url(enc.encode(JSON.stringify(value)))}
-function headers(origin){const h={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};if(ORIGINS.has(origin))h["Access-Control-Allow-Origin"]=origin;return h}
+function headers(origin){const h={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};if(ORIGINS.has(origin)){h["Access-Control-Allow-Origin"]=origin;h["Access-Control-Allow-Credentials"]="true";}return h}
 function reply(origin,status,data){return new Response(JSON.stringify(data),{status,headers:{...headers(origin),"Content-Type":"application/json"}})}
 async function permitted(request,env){const expected=env.LIBRARY_ACCESS_TOKEN||"";const actual=request.headers.get("Authorization")||"";if(expected.length<32||actual.length>512||!actual.startsWith("Bearer "))return false;const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(actual.slice(7))));const b=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(expected)));let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0}
 
@@ -23,7 +23,7 @@ async function googleId(request){
   const token=header.slice(7),parts=token.split(".");if(parts.length!==3)return null;
   const h=JSON.parse(new TextDecoder().decode(decode64(parts[0]))),p=JSON.parse(new TextDecoder().decode(decode64(parts[1])));
   const now=Math.floor(Date.now()/1000);
-  if(h.alg!=="RS256"||typeof h.kid!=="string"||p.aud!==CLIENT_ID||!["accounts.google.com","https://accounts.google.com"].includes(p.iss)||!Number.isFinite(p.exp)||p.exp<=now||!Number.isFinite(p.iat)||p.iat>now+60||typeof p.sub!=="string"||!p.sub||p.email_verified!==true||typeof p.email!=="string")return null;
+  if(h.alg!=="RS256"||typeof h.kid!=="string"||p.aud!==CLIENT_ID||!["accounts.google.com","https://accounts.google.com"].includes(p.iss)||!Number.isFinite(p.exp)||p.exp<=now||!Number.isFinite(p.iat)||p.iat>now+60||typeof p.sub!=="string"||!p.sub||!(p.email_verified===true||p.email_verified==="true")||typeof p.email!=="string")return null;
   if(Date.now()>=keysUntil||!keys.some(k=>k.kid===h.kid)){const res=await fetch("https://www.googleapis.com/oauth2/v3/certs",{redirect:"error"});if(!res.ok)return null;const data=await res.json();keys=Array.isArray(data.keys)?data.keys:[];const ttl=Number(/max-age=(\d+)/.exec(res.headers.get("Cache-Control")||"")?.[1]||300);keysUntil=Date.now()+Math.min(3600,Math.max(0,ttl))*1000;}
   const jwk=keys.find(k=>k.kid===h.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));if(!jwk)return null;
   const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
@@ -32,6 +32,14 @@ async function googleId(request){
   return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:p.exp*1000};
  }catch{return null}
 }
+
+
+const SESSION_NAME="__Host-cm_session",SESSION_TTL=7*86400;
+async function sessionKey(env){if(typeof env.LIBRARY_ACCESS_TOKEN!=="string"||env.LIBRARY_ACCESS_TOKEN.length<32)throw Error("Session configuration missing");return crypto.subtle.importKey("raw",enc.encode("curious-mind:session:v1:"+env.LIBRARY_ACCESS_TOKEN),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
+async function mintSession(identity,env){const now=Math.floor(Date.now()/1000),claims={v:1,sub:identity.sub,email:identity.email,iat:now,exp:now+SESSION_TTL};const payload=json64(claims),signature=b64url(await crypto.subtle.sign("HMAC",await sessionKey(env),enc.encode(payload)));return {token:payload+"."+signature,expires:claims.exp*1000}}
+async function readSession(request,env){try{const raw=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(SESSION_NAME+"="));if(!raw)return null;const token=raw.slice(SESSION_NAME.length+1);if(token.length>4096)return null;const parts=token.split(".");if(parts.length!==2||!await crypto.subtle.verify("HMAC",await sessionKey(env),decode64(parts[1]),enc.encode(parts[0])))return null;const p=JSON.parse(new TextDecoder().decode(decode64(parts[0]))),now=Math.floor(Date.now()/1000);if(p.v!==1||typeof p.sub!=="string"||!p.sub||typeof p.email!=="string"||!Number.isFinite(p.exp)||p.exp<=now||p.exp>now+SESSION_TTL||p.iat>now+60)return null;const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:p.exp*1000}}catch{return null}}
+function sessionCookie(token,maxAge){return SESSION_NAME+"="+token+"; Path=/; Secure; HttpOnly; SameSite=None; Partitioned; Max-Age="+maxAge}
+function withCookie(origin,data,cookie){return new Response(JSON.stringify(data),{status:200,headers:{...headers(origin),"Content-Type":"application/json","Set-Cookie":cookie}})}
 
 async function driveToken(env){
  const account=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON||"{}");
@@ -51,12 +59,19 @@ async function google(path,params,env){const u=new URL(DRIVE+path);for(const [k,
 async function handler(request,env){
  const origin=request.headers.get("Origin")||"";
  if(origin&&!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});
- if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
- if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
  const path=new URL(request.url).pathname;
- if(path==="/health")return reply(origin,200,{service:"curious-mind-library",version:2});
- const identity=await googleId(request);
- if(path==="/identity")return identity?reply(origin,200,identity):reply(origin,401,{error:"Google sign-in required"});
+ if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:3});
+ if(path==="/logout"&&request.method==="POST"){if(!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});return withCookie(origin,{signedOut:true},sessionCookie("",0))}
+ if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
+ const supplied=request.headers.has("Authorization");
+ const googleIdentity=supplied?await googleId(request):null;
+ const identity=googleIdentity||(!supplied?await readSession(request,env):null);
+ if(path==="/identity"){
+  if(!identity)return reply(origin,401,{error:supplied?"Google credential could not be verified":"No active library session"});
+  if(googleIdentity&&ORIGINS.has(origin)){try{const session=await mintSession(identity,env);return withCookie(origin,{...identity,sessionExpires:session.expires},sessionCookie(session.token,SESSION_TTL))}catch{return reply(origin,200,identity)}}
+  return reply(origin,200,identity)
+ }
  if(!identity?.owner&&!await permitted(request,env))return reply(origin,403,{error:"Owner library access required"});
  if(!env.GOOGLE_SERVICE_ACCOUNT_JSON||!/^[A-Za-z0-9_-]{10,200}$/.test(env.EBOOKS_FOLDER_ID||""))return reply(origin,503,{error:"Library backend setup incomplete"});
  try{
