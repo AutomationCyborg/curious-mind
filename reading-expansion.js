@@ -697,3 +697,46 @@ for(const [id,title,wordCount,sourceAuthor] of [[26,"The architecture of a lasti
 /* Complete public-domain sources for existing collection listings. */
 Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===116),{gutenberg:35,free:true,url:"https://www.gutenberg.org/ebooks/35",secondSource:"https://www.gutenberg.org/ebooks/5230"});
 Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===120),{gutenberg:1661,free:true,url:"https://www.gutenberg.org/ebooks/1661"});
+
+/* Original, non-spoiler descriptions based on uploaded edition front matter and openings. */
+for(const [id,desc] of Object.entries({
+  "77": "A gothic mystery set around Dracadia University, where a young woman investigates an unsettling illness and encounters secrets concealed within academic life. Dark romance, medical intrigue and an isolated setting shape the story.",
+  "78": "The third Alliance novel follows Valentine and Dom, bringing a woman shaped by a difficult childhood into a world of fierce loyalty, dangerous relationships and chosen family.",
+  "79": "Savannah finds her life disrupted by King and an unexpected marriage arrangement. The second Alliance novel explores trust, independence and loyalty within an unconventional criminal world.",
+  "80": "Payton’s ordinary life collides with Nero, drawing her into the dangerous world of the Alliance. The opening novel follows their developing relationship amid secrecy, crime and difficult choices.",
+  "81": "A four-chapter bonus novella revisiting Caed and Bee after Nocticadia. Keri Lake describes it as a brief return to their world, with a darker contemporary tone rather than a second full-length novel.",
+  "82": "A Lyonesse prequel following Isolde from her formative years, where religious discipline, loyalty and unusual training lay the foundations for her later relationships and choices.",
+  "83": "The final Lyonesse novel revisits Mark Trevena’s painful past while bringing the trilogy’s conflicts of loyalty, secrets and relationships toward their conclusion.",
+  "84": "The second Lyonesse novel brings personal loyalties into conflict with concealed political and religious maneuvering, including rival ambitions within the Vatican.",
+  "85": "Former soldier Tristan Thomas is drawn into a world of secrets and competing loyalties surrounding Mark Trevena. This opening Lyonesse novel combines intrigue, romance and divided obligations.",
+  "86": "The first Crossfire novel introduces Eva Tramell and Gideon Cross, whose lives in Manhattan become entangled as they confront trust, personal trauma and an intense relationship.",
+  "87": "The fifth Crossfire novel follows Eva and Gideon as their marriage faces the challenges of independence, mutual trust and building a future together.",
+  "88": "Gideon and Eva confront private fears and the pressure surrounding their marriage in the fourth Crossfire novel, as both must learn what commitment requires.",
+  "89": "Eva and Gideon face the consequences of secrets and dangerous choices in the third Crossfire novel. Their relationship is tested by an investigation and their complicated pasts.",
+  "90": "The second Crossfire novel continues Eva and Gideon’s turbulent relationship, examining jealousy, old wounds and the struggle to build lasting trust.",
+  "91": "Eleanor Schreiber reinvents herself as Nora after a period of exile, building an independent life with Kingsley’s help while confronting what her connection with Søren means for her future.",
+  "92": "A White Years installment of the Original Sinners series, exploring the earlier history of Nora and Søren and the relationship that shapes their later lives.",
+  "93": "Kingsley Edge sets out to establish a Manhattan club with the help of his resourceful assistant Sam, while a determined opponent threatens his plans and his relationship with Søren complicates his choices.",
+  "94": "A White Years novel framed by Nora and Søren’s reunion in Scotland. It revisits earlier experiences and the decisions that shaped the relationships of the Original Sinners characters.",
+  "95": "When Nora is held captive, she turns to storytelling as a way to survive. Her friends confront difficult choices as the intertwined histories of Nora, Søren, Kingsley and Wesley come into focus.",
+  "96": "Nora travels to Kentucky and faces competing visions of her future, while Kingsley and Søren confront an old threat. The third Red Years novel explores loyalty, belonging and difficult choices.",
+  "97": "Nora retreats to Griffin Fiske’s country estate while Søren faces scrutiny. Her companion Michael and the secrets of several relationships make this summer a turning point in the Original Sinners series.",
+  "98": "Writer Nora Sutherlin must revise a challenging manuscript under the supervision of demanding editor Zachary Easton. Their collaboration and her complicated past raise questions about ambition, identity and relationships.",
+  "99": "Lord Arthur Godwick becomes involved with hotel owner Regan Ferry after his brother incurs a debt. The Godwicks fantasy unfolds through art, mysterious motives and a developing game of revenge.",
+  "100": "Lia receives an ancient wine cup that may possess supernatural powers. Art collector August Bowman introduces her to its mythology, drawing her into a fantasy where art, trust and magic intersect.",
+  "101": "A short Original Sinners story featuring Nora Sutherlin. This compact companion piece offers another glimpse of Nora’s unconventional world rather than a full-length installment.",
+  "102": "Mona Lisa St. James struggles to save her late mother’s art gallery. A mysterious visitor offers an unusual bargain, setting an atmospheric fantasy of art, obligation and secrets in motion.",
+  "103": "The fourth Priest novel centers on Ryan Bell and explores obsession, moral conflict and the consequences of past choices. Its narrative moves between earlier events and the present.",
+  "104": "A Priest-series novel tracing a character’s struggle with faith, love and mental health across several European locations and Kansas. It examines the tensions between religious commitment and personal relationships.",
+  "105": "A three-chapter Sinner companion story following Sean and Zenobia around their wedding. It revisits their relationship at a significant moment in their shared life.",
+  "106": "A continuation of Priest, following Tyler as he adjusts to married life with Poppy and reflects on his former religious identity while pursuing academic work.",
+  "107": "Catholic priest Tyler Bell confronts a conflict between his commitments to the church and falling in love. The novel examines faith, desire, personal responsibility and identity.",
+  "108": "A short Housemaid story following Millie and Enzo’s wedding, when a day intended for celebration takes a dangerous turn. Set between The Housemaid’s Secret and The Housemaid Is Watching.",
+  "109": "A fantasy set in Zenzele, where royal families and noble houses compete within a society shaped by hierarchy and divine legend. The story explores ambition, power and the struggle for a crown.",
+  "110": "Arabella guards the village of Shadowbank against threats from a mysterious forest as its protective magic weakens. The first Wild Shadows novel combines supernatural danger and dark fantasy romance.",
+  "111": "The fifth Dark Verse novel continues RuNyx’s interconnected world of hidden identities, dangerous alliances and criminal secrets. Read the earlier installments for the broader series context.",
+  "112": "The fourth Alliance novel follows Hans and Cassie through alternating perspectives, alongside characters from the earlier books. The uploaded edition is in Spanish.",
+  "113": "Millie enters another wealthy household where secrets lurk behind closed doors. The second Housemaid novel combines domestic suspense, concealed motives and an increasingly dangerous situation."
+})){const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)b.desc=desc;}
+Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===81),{editionLabel:'Bonus novella'});
+Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===112),{language:'es',editionLabel:'Spanish edition'});
