@@ -11,6 +11,28 @@ function json64(value){return b64url(enc.encode(JSON.stringify(value)))}
 function headers(origin){const h={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};if(ORIGINS.has(origin))h["Access-Control-Allow-Origin"]=origin;return h}
 function reply(origin,status,data){return new Response(JSON.stringify(data),{status,headers:{...headers(origin),"Content-Type":"application/json"}})}
 async function permitted(request,env){const expected=env.LIBRARY_ACCESS_TOKEN||"";const actual=request.headers.get("Authorization")||"";if(expected.length<32||actual.length>512||!actual.startsWith("Bearer "))return false;const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(actual.slice(7))));const b=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(expected)));let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0}
+
+const CLIENT_ID="511675554827-8i0f3d4k62fbhsjhcqd4fraqbirhfp2e.apps.googleusercontent.com";
+const OWNER_HASH="e677fc4b363b336410ad092a11c894ad33f59ad710621a84bf38c9f4b4692396";
+let keys=[],keysUntil=0;
+function decode64(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error("Invalid base64url");return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0))}
+async function googleId(request){
+ const header=request.headers.get("Authorization")||"";
+ if(!header.startsWith("Bearer ")||header.length>8192)return null;
+ try{
+  const token=header.slice(7),parts=token.split(".");if(parts.length!==3)return null;
+  const h=JSON.parse(new TextDecoder().decode(decode64(parts[0]))),p=JSON.parse(new TextDecoder().decode(decode64(parts[1])));
+  const now=Math.floor(Date.now()/1000);
+  if(h.alg!=="RS256"||typeof h.kid!=="string"||p.aud!==CLIENT_ID||!["accounts.google.com","https://accounts.google.com"].includes(p.iss)||!Number.isFinite(p.exp)||p.exp<=now||!Number.isFinite(p.iat)||p.iat>now+60||typeof p.sub!=="string"||!p.sub||p.email_verified!==true||typeof p.email!=="string")return null;
+  if(Date.now()>=keysUntil||!keys.some(k=>k.kid===h.kid)){const res=await fetch("https://www.googleapis.com/oauth2/v3/certs",{redirect:"error"});if(!res.ok)return null;const data=await res.json();keys=Array.isArray(data.keys)?data.keys:[];const ttl=Number(/max-age=(\d+)/.exec(res.headers.get("Cache-Control")||"")?.[1]||300);keysUntil=Date.now()+Math.min(3600,Math.max(0,ttl))*1000;}
+  const jwk=keys.find(k=>k.kid===h.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));if(!jwk)return null;
+  const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode64(parts[2]),enc.encode(parts[0]+"."+parts[1])))return null;
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");
+  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:p.exp*1000};
+ }catch{return null}
+}
+
 async function driveToken(env){
  const account=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON||"{}");
  if(account.type!=="service_account"||!account.client_email?.endsWith(".iam.gserviceaccount.com")||!account.private_key)throw Error("Not configured");
@@ -32,9 +54,11 @@ async function handler(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
  if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
  const path=new URL(request.url).pathname;
- if(path==="/health")return reply(origin,200,{service:"curious-mind-library",version:1});
- if(!env.GOOGLE_SERVICE_ACCOUNT_JSON||!env.LIBRARY_ACCESS_TOKEN||!/^[A-Za-z0-9_-]{10,200}$/.test(env.EBOOKS_FOLDER_ID||""))return reply(origin,503,{error:"Library backend setup incomplete"});
- if(!await permitted(request,env))return reply(origin,401,{error:"Library access required"});
+ if(path==="/health")return reply(origin,200,{service:"curious-mind-library",version:2});
+ const identity=await googleId(request);
+ if(path==="/identity")return identity?reply(origin,200,identity):reply(origin,401,{error:"Google sign-in required"});
+ if(!identity?.owner&&!await permitted(request,env))return reply(origin,403,{error:"Owner library access required"});
+ if(!env.GOOGLE_SERVICE_ACCOUNT_JSON||!/^[A-Za-z0-9_-]{10,200}$/.test(env.EBOOKS_FOLDER_ID||""))return reply(origin,503,{error:"Library backend setup incomplete"});
  try{
   if(path==="/books"){
    let files=[],pageToken;
