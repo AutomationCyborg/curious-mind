@@ -28,5 +28,13 @@ const logout=await request('/logout',{},'POST');assert.equal(logout.status,200);
 const legacy=await request('/identity',{Authorization:'Bearer ya29.test-access-token-only-for-regression'});
 assert.equal(legacy.status,200);assert.equal((await legacy.json()).sub,claims.sub);assert(legacy.headers.get('set-cookie').includes('HttpOnly'));
 oauthAudience='different-client';assert.equal((await request('/identity',{Authorization:'Bearer ya29.test-access-token-only-for-regression'})).status,401);
+assert.equal(profile.privateReader,false);
+const secondary=await request('/identity',{Authorization:'Bearer '+await jwt({...claims,sub:'test-secondary',email:'rishabh02thakur@gmail.com'})});
+assert.equal(secondary.status,200);const secondaryProfile=await secondary.json();assert.equal(secondaryProfile.owner,false);assert.equal(secondaryProfile.privateReader,true);
+const secondaryCookie=secondary.headers.get('set-cookie').split(';')[0];
+const restoredSecondary=await request('/identity',{Cookie:secondaryCookie});assert.equal(restoredSecondary.status,200);assert.equal((await restoredSecondary.json()).privateReader,true);
+// Authorized role reaches the service configuration check, while general readers remain forbidden.
+assert.equal((await request('/books',{Cookie:secondaryCookie})).status,503);
+assert.equal((await request('/books',{Cookie:stored})).status,403);
 assert.equal(driveCalls,0);
 console.log('Session regression tests passed: valid Google signature, identity restoration, wrong audience, expiry, tampered cookie, unauthorized reader, foreign origin and logout.');
