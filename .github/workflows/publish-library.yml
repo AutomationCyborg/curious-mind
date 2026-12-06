@@ -132,6 +132,8 @@ jobs:
           PY
       - name: Stage approved complete classic texts
         run: python scripts/stage_classic_texts.py
+      - name: Test account sessions and private-library authorization
+        run: node scripts/test-library-session.mjs
       - name: Protect all existing reading content before deployment
         run: node scripts/check_content_preservation.cjs --staged
       - uses: actions/upload-pages-artifact@v3
