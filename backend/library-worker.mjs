@@ -34,6 +34,30 @@ async function googleId(request){
 }
 
 
+
+/* Compatibility with the previously working OAuth token flow.
+   Verify token audience and Google userinfo before issuing an application session. */
+async function googleAccessIdentity(request){
+ const header=request.headers.get("Authorization")||"";
+ if(!/^Bearer [A-Za-z0-9._~-]{20,4096}$/.test(header))return null;
+ const token=header.slice(7);
+ if(token.split(".").length===3)return null;
+ try{
+  const u=new URL("https://oauth2.googleapis.com/tokeninfo");u.searchParams.set("access_token",token);
+  const infoResponse=await fetch(u,{redirect:"error",cache:"no-store"});
+  if(!infoResponse.ok)return null;
+  const info=await infoResponse.json();
+  const audience=info.aud||info.audience||info.issued_to;
+  if(audience!==CLIENT_ID||(info.azp&&info.azp!==CLIENT_ID)||(info.issued_to&&info.issued_to!==CLIENT_ID)||!(Number(info.expires_in)>0))return null;
+  const userResponse=await fetch("https://openidconnect.googleapis.com/v1/userinfo",{headers:{Authorization:header},redirect:"error",cache:"no-store"});
+  if(!userResponse.ok)return null;
+  const p=await userResponse.json();
+  if(typeof p.sub!=="string"||!p.sub||typeof p.email!=="string"||!(p.email_verified===true||p.email_verified==="true")||((info.sub||info.user_id)&&(info.sub||info.user_id)!==p.sub))return null;
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");
+  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:Date.now()+Number(info.expires_in)*1000};
+ }catch{return null}
+}
+
 const SESSION_NAME="__Host-cm_session",SESSION_TTL=7*86400;
 async function sessionKey(env){if(typeof env.LIBRARY_ACCESS_TOKEN!=="string"||env.LIBRARY_ACCESS_TOKEN.length<32)throw Error("Session configuration missing");return crypto.subtle.importKey("raw",enc.encode("curious-mind:session:v1:"+env.LIBRARY_ACCESS_TOKEN),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
 async function mintSession(identity,env){const now=Math.floor(Date.now()/1000),claims={v:1,sub:identity.sub,email:identity.email,iat:now,exp:now+SESSION_TTL};const payload=json64(claims),signature=b64url(await crypto.subtle.sign("HMAC",await sessionKey(env),enc.encode(payload)));return {token:payload+"."+signature,expires:claims.exp*1000}}
@@ -61,11 +85,11 @@ async function handler(request,env){
  if(origin&&!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
  const path=new URL(request.url).pathname;
- if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:3});
+ if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:4});
  if(path==="/logout"&&request.method==="POST"){if(!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});return withCookie(origin,{signedOut:true},sessionCookie("",0))}
  if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
  const supplied=request.headers.has("Authorization");
- const googleIdentity=supplied?await googleId(request):null;
+ const googleIdentity=supplied?(await googleId(request)||await googleAccessIdentity(request)):null;
  const identity=googleIdentity||(!supplied?await readSession(request,env):null);
  if(path==="/identity"){
   if(!identity)return reply(origin,401,{error:supplied?"Google credential could not be verified":"No active library session"});
