@@ -1,5 +1,5 @@
 // Curious Mind private-library gateway. All credentials are environment secrets.
-// This Worker is deliberately inaccessible without an application access token.
+// Private PDFs remain restricted; signed-in readers can only access explicitly published file IDs.
 const ORIGINS=new Set(["https://thecuriousmind.top","https://www.thecuriousmind.top"]);
 const TOKEN_URL="https://oauth2.googleapis.com/token";
 const DRIVE="https://www.googleapis.com/drive/v3/";
@@ -87,27 +87,30 @@ async function handler(request,env){
  if(origin&&!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
  const path=new URL(request.url).pathname;
- if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:5});
+ if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:6});
  if(path==="/logout"&&request.method==="POST"){if(!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});return withCookie(origin,{signedOut:true},sessionCookie("",0))}
  if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
  const supplied=request.headers.has("Authorization");
  const googleIdentity=supplied?(await googleId(request)||await googleAccessIdentity(request)):null;
  const identity=googleIdentity||(!supplied?await readSession(request,env):null);
+ const published=new Set(String(env.READER_PUBLISHED_FILE_IDS||"").split(/[\s,]+/).filter(id=>/^[A-Za-z0-9_-]{10,200}$/.test(id)));
+ if(identity)identity.publishedReader=published.size>0;
  if(path==="/identity"){
   if(!identity)return reply(origin,401,{error:supplied?"Google credential could not be verified":"No active library session"});
   if(googleIdentity&&ORIGINS.has(origin)){try{const session=await mintSession(identity,env);return withCookie(origin,{...identity,sessionExpires:session.expires},sessionCookie(session.token,SESSION_TTL))}catch{return reply(origin,200,identity)}}
   return reply(origin,200,identity)
  }
- if(!identity?.privateReader&&!await permitted(request,env))return reply(origin,403,{error:"This edition requires authorized private-library access"});
+ const fullAccess=!!identity?.privateReader||await permitted(request,env);
+ if(!fullAccess&&(!identity||!published.size))return reply(origin,403,{error:"This edition requires authorized library access"});
  if(!env.GOOGLE_SERVICE_ACCOUNT_JSON||!/^[A-Za-z0-9_-]{10,200}$/.test(env.EBOOKS_FOLDER_ID||""))return reply(origin,503,{error:"Library backend setup incomplete"});
  try{
   if(path==="/books"){
    let files=[],pageToken;
    do{const params={q:"'"+env.EBOOKS_FOLDER_ID+"' in parents and trashed = false and mimeType = 'application/pdf'",fields:"nextPageToken,files(id,name,size,md5Checksum,capabilities(canDownload))",pageSize:"100",orderBy:"name"};if(pageToken)params.pageToken=pageToken;const r=await google("files",params,env);if(!r.ok)throw Error("Folder access failed");const d=await r.json();files.push(...(d.files||[]));pageToken=d.nextPageToken;if(files.length>1000)throw Error("Folder too large")}while(pageToken);
-   return reply(origin,200,{files:files.filter(f=>f.capabilities?.canDownload!==false)});
+   return reply(origin,200,{files:files.filter(f=>f.capabilities?.canDownload!==false&&(fullAccess||published.has(f.id)))});
   }
   const match=/^\/books\/([A-Za-z0-9_-]{10,200})$/.exec(path);if(!match)return reply(origin,404,{error:"Not found"});
-  const id=match[1],meta=await google("files/"+id,{fields:"id,mimeType,parents,trashed,size,capabilities(canDownload)"},env);
+  const id=match[1];if(!fullAccess&&!published.has(id))return reply(origin,404,{error:"Book unavailable"});const meta=await google("files/"+id,{fields:"id,mimeType,parents,trashed,size,capabilities(canDownload)"},env);
   if(!meta.ok)return reply(origin,404,{error:"Book unavailable"});
   const f=await meta.json();if(f.trashed||f.mimeType!=="application/pdf"||!f.parents?.includes(env.EBOOKS_FOLDER_ID)||f.capabilities?.canDownload===false||Number(f.size)>100_000_000)return reply(origin,404,{error:"Book unavailable"});
   const file=await google("files/"+id,{alt:"media"},env);
