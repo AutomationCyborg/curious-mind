@@ -14,6 +14,8 @@ async function permitted(request,env){const expected=env.LIBRARY_ACCESS_TOKEN||"
 
 const CLIENT_ID="511675554827-8i0f3d4k62fbhsjhcqd4fraqbirhfp2e.apps.googleusercontent.com";
 const OWNER_HASH="e677fc4b363b336410ad092a11c894ad33f59ad710621a84bf38c9f4b4692396";
+// Second verified account of the library owner: reading only, no administrative role.
+const PRIVATE_READER_HASH="36cdf720bedd6d56faa73fd7a9b32ee3d990d4011839988e73e5d74f432549f6";
 let keys=[],keysUntil=0;
 function decode64(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error("Invalid base64url");return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0))}
 async function googleId(request){
@@ -29,7 +31,7 @@ async function googleId(request){
   const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
   if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode64(parts[2]),enc.encode(parts[0]+"."+parts[1])))return null;
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");
-  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:p.exp*1000};
+  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,privateReader:hash===OWNER_HASH||hash===PRIVATE_READER_HASH,expires:p.exp*1000};
  }catch{return null}
 }
 
@@ -54,14 +56,14 @@ async function googleAccessIdentity(request){
   const p=await userResponse.json();
   if(typeof p.sub!=="string"||!p.sub||typeof p.email!=="string"||!(p.email_verified===true||p.email_verified==="true")||((info.sub||info.user_id)&&(info.sub||info.user_id)!==p.sub))return null;
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");
-  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:Date.now()+Number(info.expires_in)*1000};
+  return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,privateReader:hash===OWNER_HASH||hash===PRIVATE_READER_HASH,expires:Date.now()+Number(info.expires_in)*1000};
  }catch{return null}
 }
 
 const SESSION_NAME="__Host-cm_session",SESSION_TTL=7*86400;
 async function sessionKey(env){if(typeof env.LIBRARY_ACCESS_TOKEN!=="string"||env.LIBRARY_ACCESS_TOKEN.length<32)throw Error("Session configuration missing");return crypto.subtle.importKey("raw",enc.encode("curious-mind:session:v1:"+env.LIBRARY_ACCESS_TOKEN),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
 async function mintSession(identity,env){const now=Math.floor(Date.now()/1000),claims={v:1,sub:identity.sub,email:identity.email,iat:now,exp:now+SESSION_TTL};const payload=json64(claims),signature=b64url(await crypto.subtle.sign("HMAC",await sessionKey(env),enc.encode(payload)));return {token:payload+"."+signature,expires:claims.exp*1000}}
-async function readSession(request,env){try{const raw=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(SESSION_NAME+"="));if(!raw)return null;const token=raw.slice(SESSION_NAME.length+1);if(token.length>4096)return null;const parts=token.split(".");if(parts.length!==2||!await crypto.subtle.verify("HMAC",await sessionKey(env),decode64(parts[1]),enc.encode(parts[0])))return null;const p=JSON.parse(new TextDecoder().decode(decode64(parts[0]))),now=Math.floor(Date.now()/1000);if(p.v!==1||typeof p.sub!=="string"||!p.sub||typeof p.email!=="string"||!Number.isFinite(p.exp)||p.exp<=now||p.exp>now+SESSION_TTL||p.iat>now+60)return null;const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,expires:p.exp*1000}}catch{return null}}
+async function readSession(request,env){try{const raw=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(SESSION_NAME+"="));if(!raw)return null;const token=raw.slice(SESSION_NAME.length+1);if(token.length>4096)return null;const parts=token.split(".");if(parts.length!==2||!await crypto.subtle.verify("HMAC",await sessionKey(env),decode64(parts[1]),enc.encode(parts[0])))return null;const p=JSON.parse(new TextDecoder().decode(decode64(parts[0]))),now=Math.floor(Date.now()/1000);if(p.v!==1||typeof p.sub!=="string"||!p.sub||typeof p.email!=="string"||!Number.isFinite(p.exp)||p.exp<=now||p.exp>now+SESSION_TTL||p.iat>now+60)return null;const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(p.email.trim().toLowerCase()))),x=>x.toString(16).padStart(2,"0")).join("");return {sub:p.sub,email:p.email,owner:hash===OWNER_HASH,privateReader:hash===OWNER_HASH||hash===PRIVATE_READER_HASH,expires:p.exp*1000}}catch{return null}}
 function sessionCookie(token,maxAge){return SESSION_NAME+"="+token+"; Path=/; Secure; HttpOnly; SameSite=None; Partitioned; Max-Age="+maxAge}
 function withCookie(origin,data,cookie){return new Response(JSON.stringify(data),{status:200,headers:{...headers(origin),"Content-Type":"application/json","Set-Cookie":cookie}})}
 
@@ -85,7 +87,7 @@ async function handler(request,env){
  if(origin&&!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers(origin),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Authorization","Access-Control-Max-Age":"600"}});
  const path=new URL(request.url).pathname;
- if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:4});
+ if(path==="/health"&&request.method==="GET")return reply(origin,200,{service:"curious-mind-library",version:5});
  if(path==="/logout"&&request.method==="POST"){if(!ORIGINS.has(origin))return reply(origin,403,{error:"Origin not allowed"});return withCookie(origin,{signedOut:true},sessionCookie("",0))}
  if(request.method!=="GET")return reply(origin,405,{error:"Method not allowed"});
  const supplied=request.headers.has("Authorization");
@@ -96,7 +98,7 @@ async function handler(request,env){
   if(googleIdentity&&ORIGINS.has(origin)){try{const session=await mintSession(identity,env);return withCookie(origin,{...identity,sessionExpires:session.expires},sessionCookie(session.token,SESSION_TTL))}catch{return reply(origin,200,identity)}}
   return reply(origin,200,identity)
  }
- if(!identity?.owner&&!await permitted(request,env))return reply(origin,403,{error:"Owner library access required"});
+ if(!identity?.privateReader&&!await permitted(request,env))return reply(origin,403,{error:"This edition requires authorized private-library access"});
  if(!env.GOOGLE_SERVICE_ACCOUNT_JSON||!/^[A-Za-z0-9_-]{10,200}$/.test(env.EBOOKS_FOLDER_ID||""))return reply(origin,503,{error:"Library backend setup incomplete"});
  try{
   if(path==="/books"){
