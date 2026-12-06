@@ -36,5 +36,22 @@ def import_book(item):
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
     ready = [i for i in pool.map(import_book, BOOKS.items()) if i is not None]
+# Existing catalog collections with public-domain component works.
+# Preserve each source file and its notices; the browser selects the complete story.
+wells = import_book((116,35))
+invisible = import_book(("116-invisible",5230))
+if wells is not None and invisible is not None:
+    ready.append(116)
+sherlock = import_book((120,1661))
+if sherlock is not None:
+    text = (OUT/"120.txt").read_text(encoding="utf-8")
+    start = re.search(r"(?im)^\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*",text)
+    end = re.search(r"(?im)^\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*",text)
+    body = text[start.end():end.start()] if start and end else ""
+    section = re.search(r"(?ims)^II\.\s+THE RED-HEADED LEAGUE\s*$\n(.*?)^III\.\s+A CASE OF IDENTITY\s*$",body)
+    if section and len(section.group(1).split())>5000:
+        ready.append(120)
+    else:
+        print("Red-Headed League chapter boundary validation failed; external source remains available.")
 (OUT/"manifest.json").write_text(json.dumps({"books":ready}), encoding="utf-8")
 print(f"Verified {len(ready)} complete classic text files for publication.")
