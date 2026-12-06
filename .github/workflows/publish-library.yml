@@ -12,6 +12,8 @@ on:
       - 'editorials/**'
       - 'scripts/stage_classic_texts.py'
       - 'scripts/check_content_preservation.cjs'
+      - 'scripts/test-library-session.mjs'
+      - 'backend/library-worker.mjs'
       - '.github/workflows/publish-library.yml'
   workflow_run:
     workflows: ["Generate library narration", "Generate voice auditions", "Generate classic narration", "Generate segmented narration", "Generate editorial narration"]
