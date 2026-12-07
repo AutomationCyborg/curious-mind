@@ -23,7 +23,7 @@ try{
    // Real independent browser contexts with no admin cookies or credentials.
    const context=await browser.newContext({viewport});const page=await context.newPage();
    await page.goto(base+'/read.html?book=99999');
-   await page.locator('#heading').getByText('Chapter 1',{exact:true}).waitFor({state:'visible'}).catch(async()=>{await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 1')});
+   await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 1');
    assert((await page.locator('#content').innerText()).includes('<script>Not executable text</script>'));
    assert.equal(await page.locator('#content script').count(),0);
    await page.locator('#next').click();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 2');
