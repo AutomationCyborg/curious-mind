@@ -1,0 +1,10 @@
+# Native book engine (incremental release)
+The existing catalog, published articles, classic texts, audio and restricted PDF fallback are preserved. Native editions are immutable JSON versions indexed by native-books/manifest.json. A public static deployment is only suitable for public-distribution-cleared content; do not commit private PDFs, drafts, credentials, personal details or restricted editions to this repository.
+## Prepare a PDF locally
+Install Python 3.12, PyMuPDF 1.26.7, and Poppler pdftotext. Run:
+    python scripts/native_book.py /private/source.pdf /private/metadata.json --workspace /private/curious-mind-work
+Metadata must provide numeric catalog id, verified title, author and a rights object with status (public-domain, licensed, owner-authorised) and evidence. The private workspace retains the source, hash, per-page extraction comparison, job events and draft. Matching independent extraction is not proof of visual completeness; scanned, blank or discrepant pages block and need manual review. No OCR auto-approval.
+## Acceptance and publishing
+Only public-distribution-cleared editions may be added to the public repository. Review all pages visually, chapter structure, metadata, and rights. Test preview with a real non-owner and desktop/mobile. Record evidence in the acceptance keys required by scripts/stage_native_books.py. Confirm status, structure review and zero unresolved discrepancies, calculate SHA-256 of final JSON, then add the immutable version and manifest entry. The stage script fails closed if approval or checksum is absent. Never add a private edition here; a private storage/API release is a separate project. Version rollback is a reviewed manifest change. Production verification must follow deployment.
+## Current constraints
+No actual PDF migrated until the rights and source are confirmed. The public native manifest intentionally starts empty. No new cloud resources or paid services. A central job dashboard, server-side private content storage, manual correction UI, OCR, scheduler, and authenticated production testing remain outstanding. Local progress is device-scoped and version-scoped.

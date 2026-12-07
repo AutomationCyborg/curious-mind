@@ -1,0 +1,23 @@
+name: Native book engine checks
+on:
+  push:
+    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - run: python -m pip install 'PyMuPDF==1.26.7'
+      - run: python scripts/test_native_book.py
+      - run: python scripts/stage_native_books.py
+      - run: node --check native-reader.js
+      - run: node scripts/test-library-session.mjs
+      - run: node scripts/check_content_preservation.cjs
