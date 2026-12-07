@@ -1,7 +1,7 @@
 name: Native book engine checks
 on:
   push:
-    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
+    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/test-native-reader.mjs','scripts/test-library-session.mjs','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,3 +21,6 @@ jobs:
       - run: node --check native-reader.js
       - run: node scripts/test-library-session.mjs
       - run: node scripts/check_content_preservation.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-native-reader.mjs

@@ -36,5 +36,20 @@ const restoredSecondary=await request('/identity',{Cookie:secondaryCookie});asse
 // Authorized role reaches the service configuration check, while general readers remain forbidden.
 assert.equal((await request('/books',{Cookie:secondaryCookie})).status,503);
 assert.equal((await request('/books',{Cookie:stored})).status,403);
+// A verified ordinary reader must not be elevated to owner when a publication allowlist exists.
+env.READER_PUBLISHED_FILE_IDS='test-approved-file-id';
+const publishedIdentity=await request('/identity',{Cookie:stored});
+const publishedProfile=await publishedIdentity.json();
+assert.equal(publishedProfile.publishedReader,true);
+assert.equal(publishedProfile.owner,false);
+assert.equal(publishedProfile.privateReader,false);
+assert.equal((await request('/books',{Cookie:stored})).status,503);
+assert.equal((await request('/books')).status,403);
+env.GOOGLE_SERVICE_ACCOUNT_JSON='test-not-a-real-credential';
+env.EBOOKS_FOLDER_ID='test-folder-id';
+assert.equal((await request('/books/unlisted-file-id',{Cookie:stored})).status,404);
+delete env.READER_PUBLISHED_FILE_IDS;
+delete env.GOOGLE_SERVICE_ACCOUNT_JSON;
+delete env.EBOOKS_FOLDER_ID;
 assert.equal(driveCalls,0);
 console.log('Session regression tests passed: valid Google signature, identity restoration, wrong audience, expiry, tampered cookie, unauthorized reader, foreign origin and logout.');
