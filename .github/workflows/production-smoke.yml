@@ -1,0 +1,45 @@
+name: Verify deployed library endpoints
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/production-smoke.yml']
+  workflow_run:
+    workflows: ['Publish library website and local audio']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify actual public deployment and anonymous backend permissions
+        run: |
+          set -euo pipefail
+          site=https://thecuriousmind.top
+          worker=https://curious-mind-library.rishabhindianamazonstore.workers.dev
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for p in index.html read.html native-reader.js native-books/manifest.json illustrations/manifest.json texts/manifest.json editorials/manifest.json; do
+            curl -fSsL --retry 3 --retry-all-errors --connect-timeout 10 --max-time 25 "$site/$p" -o "$tmp/$(echo "$p" | tr / _)"
+          done
+          curl -fSs --retry 3 --max-time 20 "$worker/health" -o "$tmp/health.json"
+          status=$(curl -sS --max-time 20 -H "Origin: $site" -o "$tmp/denied.json" -w '%{http_code}' "$worker/books")
+          test "$status" = 403
+          python - "$tmp" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]); get=lambda name:json.loads((p/name).read_text())
+          assert 'native-reader.js' in (p/'read.html').read_text()
+          assert 'cmNativeEditions' in (p/'index.html').read_text()
+          native=get('native-books_manifest.json')
+          assert native['schemaVersion']==1 and isinstance(native['books'],list)
+          assert len(get('texts_manifest.json')['books'])>=21
+          assert len(get('editorials_manifest.json')['books'])>=16
+          assert get('health.json')['version']==6
+          print('Actual deployment responds: native reader, native index, illustration manifest, 21+ classics, 16+ articles, Worker v6. Anonymous private PDF access denied.')
+          print('Published native books:',len(native['books']))
+          print('This is an unauthenticated HTTP smoke test, not authenticated production acceptance.')
+          PY
