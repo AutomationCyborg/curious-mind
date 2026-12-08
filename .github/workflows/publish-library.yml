@@ -15,6 +15,8 @@ on:
       - 'read.html'
       - 'native-reader.js'
       - 'scripts/stage_native_books.py'
+      - 'scripts/stage_native_classics.py'
+      - 'scripts/test-public-native.mjs'
       - 'scripts/stage_classic_texts.py'
       - 'scripts/check_content_preservation.cjs'
       - 'scripts/test-library-session.mjs'
@@ -33,7 +35,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: github-pages
@@ -141,13 +143,32 @@ jobs:
       - name: Stage approved complete classic texts
         run: python scripts/stage_classic_texts.py
       - name: Stage only explicitly approved native books
-        run: python scripts/stage_native_books.py
+        run: |
+          python scripts/stage_native_books.py
+          python scripts/stage_native_classics.py
       - name: Check native reader syntax
         run: node --check native-reader.js
       - name: Test account sessions and private-library authorization
         run: node scripts/test-library-session.mjs
       - name: Protect all existing reading content before deployment
         run: node scripts/check_content_preservation.cjs --staged
+      - name: Verify complete native edition without Drive before publishing
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node scripts/test-public-native.mjs
+      - name: Version browser scripts by deployed bytes
+        run: |
+          python - <<'PY'
+          import pathlib,re,hashlib
+          root=pathlib.Path('_site')
+          for p in (root/'index.html',root/'read.html'):
+              text=p.read_text()
+              def version(m):
+                  name=m.group(1); digest=hashlib.sha256((root/name).read_bytes()).hexdigest()[:12]
+                  return 'src="'+name+'?v='+digest+'"'
+              p.write_text(re.sub(r'src="(catalog\.js|reading-expansion\.js|voice-studio\.js|classic-reader\.js|native-reader\.js)(?:\?v=[^"]*)?"',version,text))
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

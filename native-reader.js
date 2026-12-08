@@ -30,8 +30,8 @@ $("prev").onclick=()=>draw(index-1,true);$("next").onclick=$("nextBottom").oncli
  const r=await fetch("./native-books/"+id+"/"+entry.version+"/book.json",{cache:"no-cache"});if(!r.ok)throw Error("Edition unavailable");
  const bytes=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Edition integrity check failed");
  book=JSON.parse(new TextDecoder().decode(bytes));if(book.id!==id||book.version!==entry.version||book.status!=="published"||!book.chapters?.length)throw Error("Edition not approved");
- $("title").textContent=book.title;$("author").textContent=book.author;document.title=book.title+" | The Curious Mind";
+ $("title").textContent=book.title;$("author").textContent=book.author;const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
- }catch(e){$("status").textContent=e.message;$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
+ }catch(e){book=null;$("content").replaceChildren();$("status").textContent=e.message;$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();
