@@ -36,5 +36,5 @@ $("prev").onclick=()=>draw(index-1,true);$("next").onclick=$("nextBottom").oncli
  $("title").textContent=book.title;$("author").textContent=book.author;document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
- }catch(e){$("status").textContent=e.message;$("chapterArt").replaceChildren();$("content").replaceChildren();$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
+ }catch(e){book=null;density.disabled=true;$("status").textContent=e.message;$("chapterArt").replaceChildren();$("content").replaceChildren();$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();

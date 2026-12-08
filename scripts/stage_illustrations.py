@@ -1,5 +1,6 @@
 """Stage only reviewed, rights-cleared, referenced public raster artwork."""
-import hashlib, json, pathlib, re, shutil
+import hashlib, io, json, pathlib, re, shutil
+from PIL import Image
 PATTERN = re.compile(r"illustrations/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(webp|avif|png|jpg|jpeg)")
 def stage(root=pathlib.Path("."), out=pathlib.Path("_site")):
     root, out = pathlib.Path(root), pathlib.Path(out)
@@ -19,6 +20,10 @@ def stage(root=pathlib.Path("."), out=pathlib.Path("_site")):
         if p.resolve()!=root.resolve()/src or not p.is_file(): raise ValueError("Missing or linked artwork")
         data=p.read_bytes()
         if not data or len(data)>2_000_000 or hashlib.sha256(data).hexdigest()!=a.get("sha256"): raise ValueError("Artwork size or checksum")
+        with Image.open(io.BytesIO(data)) as image:
+            expected={"jpg":"JPEG","jpeg":"JPEG","png":"PNG","webp":"WEBP","avif":"AVIF"}[p.suffix[1:]]
+            if image.format!=expected or image.size!=(a["width"],a["height"]) or getattr(image,"n_frames",1)!=1: raise ValueError("Artwork format or dimensions mismatch")
+            image.verify()
         if src in assets and assets[src]!=a["sha256"]: raise ValueError("Conflicting asset digest")
         assets[src]=a["sha256"]
     if manifest.get("header") is not None: asset(manifest["header"])
