@@ -19,14 +19,14 @@ def log(work,state,**details):
     write(p,j)
 def extract_pdf(src,work):
     import fitz
-    pages=[]
+    pages=[]; source_sha=sha(src.read_bytes())
     with fitz.open(src) as doc:
         if doc.needs_pass or len(doc)==0: raise ValueError("Encrypted or empty PDF")
         for i,page in enumerate(doc,1):
             cache=work/"pages"/f"{i:05}.json"
             if cache.exists():
                 record=read(cache)
-                if record.get("page")==i and record.get("sourceSha")==sha(src.read_bytes()) and record.get("verified") and record.get("textSha")==digest_text(record["text"]):
+                if record.get("page")==i and record.get("sourceSha")==source_sha and record.get("verified") and record.get("textSha")==digest_text(record["text"]):
                     pages.append(record);continue
             a=page.get_text("text",sort=True).strip()
             try:
@@ -35,7 +35,7 @@ def extract_pdf(src,work):
                 b=""; error=str(exc)
             else: error=None
             ok=bool(a and b and norm(a)==norm(b))
-            record={"page":i,"sourceSha":sha(src.read_bytes()),"text":a,"independentText":b,"textSha":digest_text(a),"verified":ok,"reason":None if ok else error or ("OCR or intentional blank-page review required" if not a or not b else "Independent extraction mismatch")}
+            record={"page":i,"sourceSha":source_sha,"text":a,"independentText":b,"textSha":digest_text(a),"verified":ok,"reason":None if ok else error or ("OCR or intentional blank-page review required" if not a or not b else "Independent extraction mismatch")}
             write(cache,record);pages.append(record)
     return pages
 def structure(pages,meta,source_sha):

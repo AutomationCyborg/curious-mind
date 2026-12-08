@@ -1,7 +1,9 @@
 name: Native book engine checks
 on:
   push:
-    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/test-native-reader.mjs','scripts/test-library-session.mjs','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
+    paths: ['index.html','scripts/native_book.py','scripts/batch_native_books.py','scripts/stage_native_classics.py','scripts/test_native_classics.py','scripts/test-public-native.mjs','scripts/test_native_book.py','scripts/test-native-reader.mjs','scripts/test-library-session.mjs','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +19,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
       - run: python -m pip install 'PyMuPDF==1.26.7'
       - run: python scripts/test_native_book.py
+      - run: python scripts/test_native_classics.py
       - run: python scripts/stage_native_books.py
       - run: node --check native-reader.js
       - run: node scripts/test-library-session.mjs
