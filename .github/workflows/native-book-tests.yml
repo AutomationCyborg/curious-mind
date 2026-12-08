@@ -1,7 +1,7 @@
 name: Native book engine checks
 on:
   push:
-    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/test-native-reader.mjs','scripts/test-library-session.mjs','scripts/stage_native_books.py','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
+    paths: ['scripts/native_book.py','scripts/test_native_book.py','scripts/test-native-reader.mjs','scripts/test-library-session.mjs','scripts/stage_native_books.py','scripts/stage_illustrations.py','scripts/test_stage_illustrations.py','illustrations/**','index.html','native-books/**','native-reader.js','read.html','.github/workflows/native-book-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,8 @@ jobs:
       - run: python -m pip install 'PyMuPDF==1.26.7'
       - run: python scripts/test_native_book.py
       - run: python scripts/stage_native_books.py
+      - run: python scripts/test_stage_illustrations.py
+      - run: python scripts/stage_illustrations.py
       - run: node --check native-reader.js
       - run: node scripts/test-library-session.mjs
       - run: node scripts/check_content_preservation.cjs

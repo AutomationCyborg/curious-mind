@@ -15,6 +15,7 @@ on:
       - 'read.html'
       - 'native-reader.js'
       - 'scripts/stage_native_books.py'
+      - 'scripts/stage_illustrations.py'
       - 'scripts/stage_classic_texts.py'
       - 'scripts/check_content_preservation.cjs'
       - 'scripts/test-library-session.mjs'
@@ -49,7 +50,6 @@ jobs:
         run: |
           mkdir -p _site/audio
           cp index.html catalog.js voice-studio.js reading-expansion.js classic-reader.js read.html native-reader.js _site/
-          cp -R illustrations _site/
           touch _site/.nojekyll
           if gh release view cm-audio-v1 >/dev/null 2>&1; then
             count=$(gh release view cm-audio-v1 --json assets --jq '[.assets[] | select(.name | endswith(".mp3"))] | length')
@@ -141,7 +141,9 @@ jobs:
       - name: Stage approved complete classic texts
         run: python scripts/stage_classic_texts.py
       - name: Stage only explicitly approved native books
-        run: python scripts/stage_native_books.py
+        run: |
+          python scripts/stage_native_books.py
+          python scripts/stage_illustrations.py
       - name: Check native reader syntax
         run: node --check native-reader.js
       - name: Test account sessions and private-library authorization

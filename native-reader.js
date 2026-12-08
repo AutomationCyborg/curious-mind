@@ -9,13 +9,16 @@ $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?
 $("smaller").onclick=()=>{size=Math.max(15,size-1);applySize()};$("larger").onclick=()=>{size=Math.min(29,size+1);applySize()};
 const params=new URLSearchParams(location.search),id=Number(params.get("book"));
 const key=()=> "cm-native-progress-"+id+"-"+book.version;
-function figure(item){if(!item||typeof item.src!=="string"||!/^illustrations\/[a-zA-Z0-9_/-]+\.(webp|png|jpe?g|svg)$/.test(item.src)||typeof item.alt!=="string"||!item.alt.trim())return null;
- const fig=document.createElement("figure"),img=document.createElement("img");img.src="./"+item.src;img.alt=item.alt;img.loading="lazy";img.decoding="async";img.onerror=()=>fig.remove();fig.append(img);
+const densityKey="cm-native-art-density";const density=$("artDensity");density.value=["full","headers","off"].includes(storage.get(densityKey))?storage.get(densityKey):"full";
+density.onchange=()=>{storage.set(densityKey,density.value);if(book)draw(index)};
+function figure(item,kind="scene"){if(!item||typeof item.src!=="string"||!/^illustrations\/[a-zA-Z0-9_/-]+\.(webp|avif|png|jpe?g)$/.test(item.src)||typeof item.alt!=="string"||!item.alt.trim())return null;
+ const fig=document.createElement("figure"),img=document.createElement("img");fig.className=kind+(kind==="scene"&&["spot","wide"].includes(item.layout)?" "+item.layout:"");img.alt=item.alt;img.loading=kind==="header"?"eager":"lazy";img.decoding="async";if(Number.isSafeInteger(item.width)&&item.width>0&&Number.isSafeInteger(item.height)&&item.height>0){img.width=item.width;img.height=item.height}img.onerror=()=>fig.remove();img.src="./"+item.src;fig.append(img);
  if(item.caption){const cap=document.createElement("figcaption");cap.textContent=item.caption;fig.append(cap)}return fig}
 function draw(i,focus=false){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
- $("heading").textContent=c.title||"Chapter "+c.number;$("content").replaceChildren();const art=figure(c.headerImage);if(art)$("content").append(art);
+ $("chapterCount").textContent="Chapter "+(i+1)+" of "+book.chapters.length;$("heading").textContent=c.title||"Chapter "+c.number;$("content").replaceChildren();$("chapterArt").replaceChildren();const art=density.value!=="off"&&figure(c.headerImage,"header");if(art)$("chapterArt").append(art);
+ const images=new Map();if(density.value==="full")for(const item of book.illustrations||[]){if(!item||typeof item.afterBlock!=="string")continue;if(!images.has(item.afterBlock))images.set(item.afterBlock,[]);images.get(item.afterBlock).push(item)}
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
- for(const img of (book.illustrations||[]).filter(x=>x.afterBlock===b.id)){const f=figure(img);if(f)$("content").append(f)}}
+ for(const img of (images.get(b.id)||[])){const f=figure(img);if(f)$("content").append(f)}}
  $("toc").value=c.id;$("prev").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
  $("status").textContent="Chapter "+(i+1)+" of "+book.chapters.length+" · "+Math.round((i+1)/book.chapters.length*100)+"% chapters opened";
  storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);history.replaceState(null,"",url);
@@ -33,5 +36,5 @@ $("prev").onclick=()=>draw(index-1,true);$("next").onclick=$("nextBottom").oncli
  $("title").textContent=book.title;$("author").textContent=book.author;document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
- }catch(e){$("status").textContent=e.message;$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
+ }catch(e){$("status").textContent=e.message;$("chapterArt").replaceChildren();$("content").replaceChildren();$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();
