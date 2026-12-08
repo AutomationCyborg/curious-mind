@@ -27,3 +27,24 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-native-reader.mjs
+      - name: Test actual public-domain source and Drive-free reader
+        run: |
+          mkdir -p _site/texts
+          python - <<'PY'
+          import pathlib,urllib.request,json,sys
+          sys.path.insert(0,'scripts')
+          from stage_native_classics import build
+          urls=['https://thecuriousmind.top/texts/25.txt','https://www.gutenberg.org/cache/epub/14522/pg14522.txt','https://www.gutenberg.org/ebooks/14522.txt.utf-8']
+          for url in urls:
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'CuriousMindLibrary/1.0'}),timeout=25) as r: raw=r.read(500000)
+                  build(raw)
+                  pathlib.Path('_site/texts/25.txt').write_bytes(raw)
+                  break
+              except Exception as e: print(url,type(e).__name__,str(e))
+          else: raise SystemExit('No verified public-domain source retrieved')
+          pathlib.Path('_site/texts/manifest.json').write_text(json.dumps({'books':[25]}))
+          PY
+          cp index.html catalog.js reading-expansion.js voice-studio.js classic-reader.js read.html native-reader.js _site/
+          python scripts/stage_native_classics.py
+          node scripts/test-public-native.mjs
