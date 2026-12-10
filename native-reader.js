@@ -3,9 +3,12 @@
 const $=id=>document.getElementById(id);
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let book=null,index=0,size=Math.min(29,Math.max(15,Number(storage.get("cm-native-font"))||19));
-document.documentElement.dataset.theme=storage.get("cm-native-theme")==="dark"?"dark":"light";
+const validTheme=t=>["light","dark","comfort"].includes(t);const sharedTheme=()=>storage.get("cm-reading-theme-v2");let theme=validTheme(sharedTheme())?sharedTheme():storage.get("cm-native-theme")==="dark"?"dark":"light";
+function applyTheme(t){theme=t;document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀ Light":"☾ Dark";$("eyeComfort").setAttribute("aria-pressed",String(t==="comfort"))}applyTheme(theme);
+function chooseTheme(t){applyTheme(t);storage.set("cm-reading-theme-v2",t);storage.set("cm-native-theme",t)}
+window.addEventListener("storage",e=>{if(e.key==="cm-reading-theme-v2"&&validTheme(e.newValue))applyTheme(e.newValue)});
 const applySize=()=>{document.documentElement.style.setProperty("--size",size+"px");storage.set("cm-native-font",String(size))};applySize();
-$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;storage.set("cm-native-theme",t)};
+$("theme").onclick=()=>chooseTheme(theme==="dark"?"light":"dark");$("eyeComfort").onclick=()=>chooseTheme(theme==="comfort"?"light":"comfort");
 $("smaller").onclick=()=>{size=Math.max(15,size-1);applySize()};$("larger").onclick=()=>{size=Math.min(29,size+1);applySize()};
 const params=new URLSearchParams(location.search),id=Number(params.get("book"));
 const key=()=> "cm-native-progress-"+id+"-"+book.version;
@@ -13,7 +16,7 @@ function figure(item){if(!item||typeof item.src!=="string"||!/^illustrations\/[a
  const fig=document.createElement("figure"),img=document.createElement("img");img.src="./"+item.src;img.alt=item.alt;img.loading="lazy";img.decoding="async";img.onerror=()=>fig.remove();fig.append(img);
  if(item.caption){const cap=document.createElement("figcaption");cap.textContent=item.caption;fig.append(cap)}return fig}
 function draw(i,focus=false){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
- $("heading").textContent=c.title||"Chapter "+c.number;$("content").replaceChildren();const art=figure(c.headerImage);if(art)$("content").append(art);
+ $("chapterLabel").textContent="Chapter "+(i+1)+" of "+book.chapters.length;$("heading").textContent=c.title||"Chapter "+c.number;$("content").replaceChildren();const art=figure(c.headerImage);if(art)$("content").append(art);
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
  for(const img of (book.illustrations||[]).filter(x=>x.afterBlock===b.id)){const f=figure(img);if(f)$("content").append(f)}}
  $("toc").value=c.id;$("prev").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;

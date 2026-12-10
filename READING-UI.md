@@ -1,0 +1,4 @@
+# Reading comfort and section hierarchy
+- The Eye Comfort toggle is an optional warm cream palette, not a hardware blue-light filter or medical claim. Dark and standard light remain available. The preference uses the device-local cm-reading-theme-v2 key across library and native reader, with previous account/native preferences as fallback. A second click returns to light. In-app PDF canvas is tinted only while enabled; external PDFs and Google sign-in iframes are not controlled by our theme. Cover art is unchanged.
+- Main catalogue sections, admin panel, feedback, detail and chapter headers share a responsive title hierarchy, small eyebrow label, muted metadata and bottom divider. Hero and cover hierarchy are intentionally distinct. Existing text, account access, catalogue IDs and native book bytes remain unchanged.
+- Tests: native desktop/mobile theme switching and reload; public reader catalogue-to-book theme persistence and section header checks.
