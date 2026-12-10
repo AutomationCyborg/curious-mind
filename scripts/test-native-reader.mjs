@@ -30,7 +30,7 @@ try{
    assert(page.url().includes('chapter=c0002'));
    await page.reload();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 2');
    await page.locator('#bookmark').click();assert.equal(await page.locator('#bookmark').innerText(),'Remove bookmark');
-   await page.locator('#theme').click();await page.locator('#larger').click();
+   await page.locator('#theme').click();await page.locator('#larger').click();await page.locator('#eyeComfort').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'comfort');assert.equal(await page.locator('#eyeComfort').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(243, 232, 210)');await page.reload();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 2');assert.equal(await page.locator('html').getAttribute('data-theme'),'comfort');assert.equal(await page.locator('#chapterLabel').innerText(),'Chapter 2 of 2');await page.locator('#eyeComfort').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
    await page.goto(base+'/read.html?book=99999&chapter=c0001');await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 1');
    await page.goto(base+'/read.html?book=99998');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('No approved native edition'));
    assert.equal(await page.locator('#content').innerText(),'');
