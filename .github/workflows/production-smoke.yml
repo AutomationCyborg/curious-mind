@@ -1,8 +1,5 @@
 name: Verify deployed library endpoints
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/production-smoke.yml']
   workflow_run:
     workflows: ['Publish library website and local audio']
     types: [completed]
@@ -33,9 +30,13 @@ jobs:
           import json,pathlib,sys
           p=pathlib.Path(sys.argv[1]); get=lambda name:json.loads((p/name).read_text())
           assert 'native-reader.js' in (p/'read.html').read_text()
+          assert 'id="chapterArt"' in (p/'read.html').read_text()
+          assert 'id="bookHero"' in (p/'read.html').read_text()
+          assert 'function planSlots' in (p/'native-reader.js').read_text()
           assert 'cmNativeEditions' in (p/'index.html').read_text()
           native=get('native-books_manifest.json')
           assert native['schemaVersion']==1 and isinstance(native['books'],list)
+          assert any(b['id']==25 for b in native['books']), 'Previously published native book missing'
           assert len(get('texts_manifest.json')['books'])>=21
           assert len(get('editorials_manifest.json')['books'])>=16
           assert get('health.json')['version']==6
