@@ -1,8 +1,5 @@
 name: Verify deployed library endpoints
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/production-smoke.yml']
   workflow_run:
     workflows: ['Publish library website and local audio']
     types: [completed]

@@ -23,7 +23,7 @@ try{
  await writeFile(path.join(dir,'native-books','manifest.json'),JSON.stringify(index));
  await writeFile(path.join(dir,'native-books',String(book.id),book.version,'book.json'),data);
  for(const f of ['read.html','native-reader.js'])await writeFile(path.join(dir,f),await readFile(f));
- server=http.createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;const f=path.join(dir,p);if(!f.startsWith(dir+path.sep))throw Error('invalid path');const bytes=await readFile(f);res.writeHead(200,{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.js')?'text/javascript':'application/json'});res.end(bytes)}catch{res.writeHead(404);res.end()}});
+ server=http.createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;const f=path.join(dir,p);if(!f.startsWith(dir+path.sep))throw Error('invalid path');const bytes=await readFile(f);res.writeHead(200,{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.js')?'text/javascript':p.endsWith('.png')?'image/png':'application/json'});res.end(bytes)}catch{res.writeHead(404);res.end()}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});
  for(const viewport of [{width:1366,height:768},{width:390,height:844}]){
