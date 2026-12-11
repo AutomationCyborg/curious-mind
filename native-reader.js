@@ -9,29 +9,58 @@ $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?
 $("smaller").onclick=()=>{size=Math.max(15,size-1);applySize()};$("larger").onclick=()=>{size=Math.min(29,size+1);applySize()};
 const params=new URLSearchParams(location.search),id=Number(params.get("book"));
 const key=()=> "cm-native-progress-"+id+"-"+book.version;
-function figure(item){if(!item||typeof item.src!=="string"||!/^illustrations\/[a-zA-Z0-9_/-]+\.(webp|png|jpe?g|svg)$/.test(item.src)||typeof item.alt!=="string"||!item.alt.trim())return null;
- const fig=document.createElement("figure"),img=document.createElement("img");img.src="./"+item.src;img.alt=item.alt;img.loading="lazy";img.decoding="async";img.onerror=()=>fig.remove();fig.append(img);
- if(item.caption){const cap=document.createElement("figcaption");cap.textContent=item.caption;fig.append(cap)}return fig}
-function draw(i,focus=false){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
- $("heading").textContent=c.title||"Chapter "+c.number;$("content").replaceChildren();const art=figure(c.headerImage);if(art)$("content").append(art);
- for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
- for(const img of (book.illustrations||[]).filter(x=>x.afterBlock===b.id)){const f=figure(img);if(f)$("content").append(f)}}
- $("toc").value=c.id;$("prev").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
- $("status").textContent="Chapter "+(i+1)+" of "+book.chapters.length+" · "+Math.round((i+1)/book.chapters.length*100)+"% chapters opened";
- storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);history.replaceState(null,"",url);
- $("bookmark").textContent=storage.get(key()+"-bookmark")===c.id?"Remove bookmark":"Bookmark chapter";
- if(focus){$("chapter").focus();$("chapter").scrollIntoView({block:"start"})}
+// Book-specific backdrop and chapter artwork are data, never embedded in the prose.
+const safeRaster=p=>typeof p==="string"&&/^illustrations\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(webp|png|jpe?g)$/i.test(p);
+function setBackdrop(item){const host=$("bookHero");if(!safeRaster(item?.src))return;const img=document.createElement("img");img.className="backdrop";img.alt="";img.decoding="async";img.onerror=()=>{host.classList.remove("has-art");img.remove()};img.onload=()=>host.classList.add("has-art");img.src="./"+item.src;host.prepend(img)}
+function figure(item,kind,anchor){
+ const fig=document.createElement("figure");fig.className="art-slot "+(kind==="header"?"header-art":"inline-art");fig.dataset.artSlot=kind;if(anchor)fig.dataset.afterBlock=anchor;
+ const fallback=()=>{fig.replaceChildren();const placeholder=document.createElement("div");placeholder.className="art-placeholder";placeholder.setAttribute("aria-hidden","true");fig.append(placeholder);fig.dataset.placeholder="true";fig.setAttribute("aria-hidden","true")};
+ if(!safeRaster(item?.src)||typeof item.alt!=="string"||!item.alt.trim()){fallback();return fig}
+ const img=document.createElement("img");img.alt=item.alt;img.loading=kind==="header"?"eager":"lazy";img.decoding="async";img.onerror=fallback;img.src="./"+item.src;
+ if(Number.isSafeInteger(item.width)&&item.width>0&&Number.isSafeInteger(item.height)&&item.height>0){img.width=item.width;img.height=item.height}fig.append(img);
+ if(item.caption){const cap=document.createElement("figcaption");cap.textContent=item.caption;fig.append(cap)}return fig
 }
-$("bookmark").onclick=()=>{if(!book)return;const c=book.chapters[index];storage.set(key()+"-bookmark",storage.get(key()+"-bookmark")===c.id?"":c.id);draw(index)};
-$("prev").onclick=()=>draw(index-1,true);$("next").onclick=$("nextBottom").onclick=()=>draw(index+1,true);$("toc").onchange=()=>draw(book.chapters.findIndex(c=>c.id===$("toc").value),true);
+// Stable, responsive-independent anchors. For PDF imports use two source pages;
+// for plain text use about 500 words, always at the end of a whole block.
+function planSlots(chapter,artwork){
+ const blocks=chapter.blocks,explicit=new Map();
+ for(const item of artwork||[]){if(item&&typeof item.afterBlock==="string"&&blocks.some(b=>b.id===item.afterBlock)&&!explicit.has(item.afterBlock))explicit.set(item.afterBlock,item)}
+ const paged=blocks.every((b,i)=>Number.isSafeInteger(b.sourcePage)&&b.sourcePage>0&&(i===0||b.sourcePage>=blocks[i-1].sourcePage));
+ const words=b=>b.text.trim().split(/\s+/).length;
+ let remaining=blocks.reduce((n,b)=>n+words(b),0),count=0,pages=new Set(),slots=new Map();
+ for(let i=0;i<blocks.length;i++){const b=blocks[i],n=words(b);remaining-=n;count+=n;if(paged)pages.add(b.sourcePage);
+   const manual=explicit.has(b.id);
+   const boundary=i<blocks.length-1&&(paged?pages.size>=2&&blocks[i+1].sourcePage!==b.sourcePage:count>=500&&remaining>=120);
+   if(manual||boundary){slots.set(b.id,manual?explicit.get(b.id):null);count=0;pages.clear()}
+ }return slots
+}
+function updateBookmark(){if(book)$("bookmark").textContent=storage.get(key()+"-bookmark")===book.chapters[index].id?"Remove bookmark":"Bookmark chapter"}
+function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
+ $("chapter").hidden=false;$("chapterLabel").textContent="Chapter "+(i+1)+" of "+book.chapters.length;$("heading").textContent=c.title||"Chapter "+c.number;
+ $("chapterArt").replaceChildren(figure(c.headerImage,"header"));$("content").replaceChildren();
+ const slots=planSlots(c,book.illustrations);
+ for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
+   if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
+ $("toc").value=c.id;$("prev").disabled=$("prevBottom").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
+ $("endLabel").textContent="End of chapter "+(i+1);$("returnEnd").hidden=i!==book.chapters.length-1;
+ $("status").textContent="Chapter "+(i+1)+" of "+book.chapters.length;
+ storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);
+ if(historyMode==="push"&&url.href!==location.href)history.pushState(null,"",url);else if(historyMode!=="none")history.replaceState(null,"",url);
+ updateBookmark();if(focus){$("chapter").focus({preventScroll:true});$("chapter").scrollIntoView({block:"start"})}
+}
+$("bookmark").onclick=()=>{if(!book)return;const c=book.chapters[index];storage.set(key()+"-bookmark",storage.get(key()+"-bookmark")===c.id?"":c.id);updateBookmark()};
+$("prev").onclick=$("prevBottom").onclick=()=>draw(index-1,true,"push");
+$("next").onclick=$("nextBottom").onclick=()=>draw(index+1,true,"push");
+$("toc").onchange=()=>draw(book.chapters.findIndex(c=>c.id===$("toc").value),true,"push");
+window.addEventListener("popstate",()=>{if(!book)return;const requested=new URLSearchParams(location.search).get("chapter");const i=book.chapters.findIndex(c=>c.id===requested);if(i>=0)draw(i,true,"none")});
 (async()=>{try{if(!Number.isSafeInteger(id)||id<1)throw Error("Select a book from the library.");
  const m=await fetch("./native-books/manifest.json",{cache:"no-cache"});if(!m.ok)throw Error("Edition index unavailable");
  const manifest=await m.json(),entry=manifest.books.find(b=>b.id===id);if(!entry||!/^[a-f0-9]{16,64}$/.test(entry.version))throw Error("No approved native edition is available. Return to the library for other editions.");
  const r=await fetch("./native-books/"+id+"/"+entry.version+"/book.json",{cache:"no-cache"});if(!r.ok)throw Error("Edition unavailable");
  const bytes=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Edition integrity check failed");
  book=JSON.parse(new TextDecoder().decode(bytes));if(book.id!==id||book.version!==entry.version||book.status!=="published"||!book.chapters?.length)throw Error("Edition not approved");
- $("title").textContent=book.title;$("author").textContent=book.author;const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
+ $("title").textContent=book.title;$("author").textContent=book.author;setBackdrop(book.backgroundImage);const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
- }catch(e){book=null;$("content").replaceChildren();$("status").textContent=e.message;$("prev").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
+ }catch(e){book=null;$("chapter").hidden=true;$("content").replaceChildren();$("status").textContent=e.message;$("prev").disabled=$("prevBottom").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();
