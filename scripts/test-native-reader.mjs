@@ -47,7 +47,7 @@ try{
    await page.goBack();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 1');
    await page.goForward();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 2');
    await page.reload();await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 2');
-   await page.locator('.legacy-controls summary').click();await page.locator('#bookmark').click();assert.equal(await page.locator('#bookmark').innerText(),'Remove bookmark');
+   await page.locator('#bookmark').click();assert.equal(await page.locator('#bookmark').innerText(),'Remove bookmark');
    await page.locator('#theme').click();await page.locator('#larger').click();
    await page.goto(base+'/read.html?book=99999&chapter=c0001');await page.waitForFunction(()=>document.querySelector('#heading').textContent==='Chapter 1');
    await page.goto(base+'/read.html?book=99998');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('No approved native edition'));
