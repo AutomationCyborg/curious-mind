@@ -3,6 +3,8 @@
 <title>The Curious Mind | Chapter reader</title><meta name="robots" content="noindex">
 <style>
 :root{color-scheme:light;--paper:#faf6ed;--ink:#242019;--muted:#665d52;--line:#d9cfbd;--soft:#ede6d9;--size:19px}
+html[data-theme=comfort]{--paper:#f3e3c3;--ink:#3a2e1f;--muted:#6b5940;--line:#d8c29a;--soft:#ead6ae}
+html[data-theme=comfort] img{filter:sepia(.35) saturate(.85) brightness(.95)}
 html[data-theme=dark]{color-scheme:dark;--paper:#1d1b20;--ink:#eee5d9;--muted:#c2b9ae;--line:#4d4547;--soft:#302b31}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:var(--size)/1.85 Georgia,serif}
 [hidden]{display:none!important}a{color:inherit;text-underline-offset:4px}button,select{font:14px/1.4 system-ui,sans-serif;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
@@ -25,6 +27,10 @@ main{max-width:1000px;margin:0 auto;padding:0 22px 64px}
 .header-art .art-placeholder{aspect-ratio:3/1}.art-placeholder:before{content:"";width:38%;height:1px;background:var(--line);box-shadow:0 -8px 0 -0.25px var(--line),0 8px 0 -0.25px var(--line)}
 #content{min-height:20vh;overflow-wrap:anywhere}.block{scroll-margin-top:16px;margin:0 0 1.2em;white-space:pre-wrap}.block:is(h3){font:normal 1.25em/1.4 Georgia,serif;margin:1.8em 0 .65em}
 #content .inline-art{margin:32px 0}.chapter-end{border-top:1px solid var(--line);margin:44px 0 24px;padding-top:22px;text-align:center}.chapter-end nav{justify-content:center;margin:18px 0}.chapter-end button{min-width:160px}.chapter-end #nextBottom:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.intro{max-width:720px;margin:22px auto 0}.intro h2{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 4px}.intro p{margin:0}
+.intro .actions{display:flex;gap:10px;margin-top:20px}.intro .actions button{flex:1;font-size:16px}
+.listen{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:14px;margin:0 0 28px;font:14px/1.5 system-ui,sans-serif}.listen label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.listen audio{width:100%;margin-top:10px}.listen p{margin:6px 0 0;color:var(--muted)}
 #status,.source-notes{font:13px/1.6 system-ui,sans-serif;color:var(--muted)}#status{margin:10px auto;max-width:720px}
 .source-notes{margin:24px 0}.source-notes p{white-space:pre-wrap;overflow-wrap:anywhere}.legacy-controls{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:18px 0}.legacy-controls nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;z-index:5;background:var(--paper);padding:8px}
@@ -32,16 +38,18 @@ main{max-width:1000px;margin:0 auto;padding:0 22px 64px}
 </style></head>
 <body><a class="skip" href="#chapter">Skip to chapter</a>
 <main>
-<nav class="topline" aria-label="Library navigation"><a href="./index.html">← Library</a><span class="brand">The Curious Mind</span></nav>
+<nav class="topline" aria-label="Library navigation"><a href="./index.html">← Library</a><span class="tools" role="group" aria-label="Reading settings"><button id="eyeComfort" type="button" aria-pressed="false">Warm light</button><button id="theme" type="button">Light / dark</button><button id="smaller" type="button" aria-label="Decrease text size">A−</button><button id="larger" type="button" aria-label="Increase text size">A+</button></span></nav>
 <header id="bookHero" class="book-hero"><div class="hero-copy"><div class="eyebrow">The reading room</div><h1 id="title">The Curious Mind</h1><small id="author"></small></div></header>
+<section id="intro" class="intro" hidden><h2>About the book</h2><p id="aboutBook"></p><h2>About the author</h2><p id="aboutAuthor"></p><div class="actions"><button id="startRead" type="button">Read</button><button id="startListen" type="button" hidden>Listen</button></div></section>
 <nav class="chapter-nav" aria-label="Chapter navigation"><button id="prev">Previous</button><div class="chapter-select"><label for="toc">Chapter</label><select id="toc"></select></div><button id="next">Next</button></nav>
 <p id="status" role="status">Loading verified edition…</p>
 <div class="reader-column">
 <article id="chapter" tabindex="-1" hidden>
 <header class="chapter-head"><div id="chapterLabel" class="eyebrow"></div><h2 id="heading"></h2><div id="chapterArt"></div></header>
+<section id="listen" class="listen" aria-label="Listen to this chapter" hidden><label for="voice">Narrator <select id="voice"></select></label><audio id="player" controls preload="none"></audio><p id="audioStatus" role="status">AI narration, one chapter at a time.</p></section>
 <div id="content"></div>
 <footer class="chapter-end"><div id="endLabel" class="eyebrow"></div><nav aria-label="Continue reading"><button id="prevBottom">Previous chapter</button><button id="nextBottom">Next chapter →</button></nav><a id="returnEnd" href="./index.html" hidden>Return to library</a></footer>
 </article>
 <div class="source-notes"><p><a id="sourceEdition" hidden>Original edition and Project Gutenberg license ↗</a></p><details id="frontMatter" hidden><summary>Original edition information</summary><p id="frontMatterText"></p></details></div>
-<details class="legacy-controls"><summary>Existing reading controls</summary><nav aria-label="Reading settings"><button id="theme">Light / dark</button><button id="smaller" aria-label="Decrease text size">A−</button><button id="larger" aria-label="Increase text size">A+</button><button id="bookmark">Bookmark chapter</button></nav></details>
+<p class="legacy-controls"><button id="bookmark" type="button">Bookmark chapter</button></p>
 </div></main><script src="native-reader.js" defer></script></body></html>

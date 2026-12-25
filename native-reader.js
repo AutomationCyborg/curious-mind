@@ -3,9 +3,14 @@
 const $=id=>document.getElementById(id);
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let book=null,index=0,size=Math.min(29,Math.max(15,Number(storage.get("cm-native-font"))||19));
-document.documentElement.dataset.theme=storage.get("cm-native-theme")==="dark"?"dark":"light";
+const validTheme=t=>["light","dark","comfort"].includes(t);
+const savedTheme=storage.get("cm-reading-theme-v2");
+function applyTheme(t){document.documentElement.dataset.theme=t;$("eyeComfort").setAttribute("aria-pressed",String(t==="comfort"))}
+function chooseTheme(t){applyTheme(t);storage.set("cm-reading-theme-v2",t)}
+applyTheme(validTheme(savedTheme)?savedTheme:storage.get("cm-native-theme")==="dark"?"dark":"light");
 const applySize=()=>{document.documentElement.style.setProperty("--size",size+"px");storage.set("cm-native-font",String(size))};applySize();
-$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;storage.set("cm-native-theme",t)};
+$("theme").onclick=()=>chooseTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("eyeComfort").onclick=()=>chooseTheme(document.documentElement.dataset.theme==="comfort"?"light":"comfort");
 $("smaller").onclick=()=>{size=Math.max(15,size-1);applySize()};$("larger").onclick=()=>{size=Math.min(29,size+1);applySize()};
 const params=new URLSearchParams(location.search),id=Number(params.get("book"));
 const key=()=> "cm-native-progress-"+id+"-"+book.version;
@@ -34,10 +39,27 @@ function planSlots(chapter,artwork){
    if(manual||boundary){slots.set(b.id,manual?explicit.get(b.id):null);count=0;pages.clear()}
  }return slots
 }
+// One pre-recorded file per chapter and voice: nothing is synthesised while the reader waits.
+const player=$("player"),voice=$("voice");
+const audioUrl=c=>book.audio.base+"book"+book.id+"-"+c.id+"-"+voice.value+".mp3";
+function loadAudio(c){if(!book.audio)return;player.pause();player.src=audioUrl(c);$("audioStatus").textContent="AI narration, one chapter at a time."}
+function playAudio(){const p=player.play();if(p&&p.catch)p.catch(()=>{if(!player.error)$("audioStatus").textContent="Press play on the player to start."})}
+function setupBook(){
+ if(book.about){$("aboutBook").textContent=book.about.book;$("aboutAuthor").textContent=book.about.author;$("intro").hidden=false}
+ $("startRead").onclick=()=>$("chapter").scrollIntoView({block:"start",behavior:"smooth"});
+ if(!book.audio?.voices?.length)return;
+ for(const v of book.audio.voices)voice.add(new Option(v.label,v.id));
+ const pref=storage.get("cm-native-voice");if(book.audio.voices.some(v=>v.id===pref))voice.value=pref;
+ $("listen").hidden=false;$("startListen").hidden=false;
+ voice.onchange=()=>{const playing=!player.paused;storage.set("cm-native-voice",voice.value);loadAudio(book.chapters[index]);if(playing)playAudio()};
+ $("startListen").onclick=()=>{$("listen").scrollIntoView({block:"center"});playAudio()};
+ player.onerror=()=>{if(player.getAttribute("src"))$("audioStatus").textContent="This chapter has no recording yet. You can still read it."};
+ player.onended=()=>{if(index<book.chapters.length-1){draw(index+1,true,"push");playAudio()}};
+}
 function updateBookmark(){if(book)$("bookmark").textContent=storage.get(key()+"-bookmark")===book.chapters[index].id?"Remove bookmark":"Bookmark chapter"}
 function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
  $("chapter").hidden=false;$("chapterLabel").textContent="Chapter "+(i+1)+" of "+book.chapters.length;$("heading").textContent=c.title||"Chapter "+c.number;
- $("chapterArt").replaceChildren(figure(c.headerImage,"header"));$("content").replaceChildren();
+ $("chapterArt").replaceChildren(figure(c.headerImage,"header"));loadAudio(c);$("content").replaceChildren();
  const slots=planSlots(c,book.illustrations);
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
    if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
@@ -61,6 +83,7 @@ window.addEventListener("popstate",()=>{if(!book)return;const requested=new URLS
  book=JSON.parse(new TextDecoder().decode(bytes));if(book.id!==id||book.version!==entry.version||book.status!=="published"||!book.chapters?.length)throw Error("Edition not approved");
  $("title").textContent=book.title;$("author").textContent=book.author;setBackdrop(book.backgroundImage);const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
+ setupBook();
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
  }catch(e){book=null;$("chapter").hidden=true;$("content").replaceChildren();$("status").textContent=e.message;$("prev").disabled=$("prevBottom").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();
