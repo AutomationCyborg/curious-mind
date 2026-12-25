@@ -12,6 +12,8 @@ on:
       - 'editorials/**'
       - 'illustrations/**'
       - 'native-books/**'
+      - 'books/**'
+      - 'scripts/stage_sample_book.py'
       - 'read.html'
       - 'native-reader.js'
       - 'scripts/stage_native_books.py'
@@ -146,6 +148,7 @@ jobs:
         run: |
           python scripts/stage_native_books.py
           python scripts/stage_native_classics.py
+          python scripts/stage_sample_book.py
       - name: Check native reader syntax
         run: node --check native-reader.js
       - name: Test account sessions and private-library authorization

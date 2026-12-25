@@ -1,0 +1,28 @@
+name: Generate chapter narration
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg libsndfile1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Narrate every chapter in each voice
+        run: python scripts/generate_chapter_audio.py
+      - name: Publish recordings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cm-audio-chapters-v1 >/dev/null 2>&1 || gh release create cm-audio-chapters-v1 --title "Chapter narration" --notes "AI narration of public-domain editions." --latest=false
+          gh release upload cm-audio-chapters-v1 chapter-audio-output/*.mp3 --clobber
