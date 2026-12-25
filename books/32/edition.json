@@ -1,0 +1,48 @@
+{
+ "title": "As a Man Thinketh",
+ "author": "James Allen",
+ "reference": "https://www.gutenberg.org/ebooks/4507",
+ "rights": {
+  "status": "public-domain",
+  "publicDistribution": true,
+  "evidence": "Published 1903; author died 1912. Project Gutenberg eBook 4507; source file and licence retained."
+ },
+ "about": {
+  "author": "James Allen (1864-1912) was an English writer. Born in Leicester, he left school as a teenager after his father's death and worked for years as a private secretary before turning to writing. He spent his last years quietly in Ilfracombe, on the Devon coast, where he signed the foreword to this book.",
+  "book": "A short book, first published in 1903, about one idea: the thoughts we keep shape our character, and our character shapes our circumstances, health, purpose and peace. Allen offers it as a nudge to think for yourself rather than a complete treatise."
+ },
+ "audio": {
+  "base": "https://github.com/AutomationCyborg/curious-mind/releases/download/cm-audio-chapters-v1/",
+  "voices": [
+   {
+    "id": "af_bella",
+    "label": "Woman's voice"
+   },
+   {
+    "id": "am_michael",
+    "label": "Man's voice"
+   }
+  ]
+ },
+ "art": {
+  "c0001": "A small lamp burning beside an open book at a window before sunrise",
+  "c0002": "A single tree grown from a seed, its roots showing beneath the soil",
+  "c0002-1": "A closed door on a hillside with a key glinting before it",
+  "c0003": "A walled garden with a faceless gardener at work",
+  "c0003-1": "Seeds falling into dark furrowed soil",
+  "c0003-2": "Ripples spreading across still water, mirroring a figure on the shore",
+  "c0003-3": "A long table with one seated figure and a bright doorway beyond",
+  "c0003-4": "Stalks of corn on one side and nettles on the other",
+  "c0003-5": "A winding river path climbing towards the light",
+  "c0003-6": "A crossroads with a faceless traveller choosing a way",
+  "c0004": "A faceless figure breathing deeply on a hill in the morning sun",
+  "c0004-1": "A room with open windows filled with air and sunlight",
+  "c0005": "A lighthouse beam crossing a dark sea towards a small boat",
+  "c0005-1": "A figure climbing a long stair cut into a hillside",
+  "c0006": "A climber on a mountain ridge beneath a wide sky",
+  "c0006-1": "A scale of two weights beside a rising path",
+  "c0007": "A dreamer on a hill looking at a night full of stars",
+  "c0007-1": "An acorn in the earth beneath the faint outline of a great oak",
+  "c0008": "A calm sea at dusk with a lighthouse standing firm"
+ }
+}
