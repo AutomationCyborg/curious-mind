@@ -1,0 +1,20 @@
+name: Picture style test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make four test pictures
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python3 scripts/art_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-pictures
+          path: art-test/
