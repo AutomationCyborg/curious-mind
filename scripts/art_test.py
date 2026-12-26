@@ -4,16 +4,18 @@ import base64, json, os, pathlib, sys, urllib.error, urllib.request
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
 STYLE = ("Loose hand-drawn ink sketch with soft watercolour washes on warm cream paper, "
          "simple composition, much empty paper around the subject, muted colours, "
-         "quiet and poetic, faces hidden or turned away, no text, no lettering, no frame. ")
+         "quiet and poetic, faces hidden or turned away, clean blank paper in all corners and along the bottom edge. ")
 PICTURES = {
-    "1-seed": "Two weathered hands gently place one small seed into dark soil. Above them, "
-              "very faint pale lines suggest the great tree that the seed will become.",
-    "2-garden": "A gardener seen from behind, standing in a small garden. One half is tended "
-                "and in bloom, the other half is wild with tangled weeds.",
-    "3-plough": "A lone person seen from behind takes firm hold of the handles of a plough "
-                "at the edge of a wide unploughed field at dawn.",
-    "4-calm": "A lone rower rests the oars in a small boat on perfectly still water, while a "
-              "dark storm moves away far behind.",
+    "1-seed": "Close view of two hands holding one brown oval seed above dark soil, no plant yet. "
+              "In the sky behind, a large tree drawn in very pale faint pencil lines, like a dream.",
+    "2-garden": "Wide view of a small garden split down the middle by a narrow path. Left side: neat "
+                "rows of bright flowers. Right side: a tall messy tangle of brown thorny weeds. "
+                "A small gardener stands on the path, seen from behind.",
+    "3-helm": "A lone person seen from behind stands on the deck of a small sailing boat, both hands "
+              "firmly on a round wooden ship's steering wheel, looking at the open sea at dawn.",
+    "4-calm": "A small rowing boat with one resting rower on flat mirror-like water, oars lifted and "
+              "still. Far behind on the horizon, a large dark grey storm cloud with falling rain "
+              "drifts away, and soft light opens above the boat.",
 }
 
 def main():
