@@ -290,11 +290,12 @@ window.CURIOUS_BOOKS = [
     "genre": "Personal growth",
     "title": "As a Man Thinketh",
     "author": "James Allen",
-    "desc": "Mindset and reflection.",
-    "url": "https://www.gutenberg.org/ebooks/4507",
-    "kind": "External reading",
+    "desc": "Mindset and reflection. Illustrated edition in eight chapters.",
+    "url": "",
+    "kind": "Illustrated edition",
     "free": true,
-    "audioUrl": "https://librivox.org/as-a-man-thinketh-by-james-allen/"
+    "coverImage": "illustrations/32/c0003.webp",
+    "direct": true
   },
   {
     "id": 33,
