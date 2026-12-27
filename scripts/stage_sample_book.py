@@ -84,7 +84,7 @@ def build():
             "title": meta["title"], "author": meta["author"], "about": meta["about"],
             "rights": meta["rights"], "source": {"format": "public-domain-text", "reference": meta["reference"]},
             "backgroundImage": {"src": art + "cover.webp"}, "wordCount": words, "minutes": (words + 219) // 220,
-            "audio": meta["audio"], "chapters": chapters, "illustrations": pictures}
+            "audio": meta.get("audio"), "chapters": chapters, "illustrations": pictures}
 
 def stage(out=pathlib.Path("_site")):
     book = build()
