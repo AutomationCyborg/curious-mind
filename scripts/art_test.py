@@ -5,29 +5,33 @@ MODEL = "@cf/black-forest-labs/flux-1-schnell"
 STYLE = ("Loose hand-drawn ink sketch with soft watercolour washes on warm cream paper, "
          "simple composition, much empty paper around the subject, muted colours, "
          "low wide horizontal composition across the middle, quiet and poetic, faces hidden or turned away, clean blank paper in all corners and along the bottom edge. ")
+# Book 25: The Canterville Ghost
 PICTURES = {
-    "cover": "A lone person seen from behind sits on a low garden wall at dawn, looking over an open quiet valley.",
-    "c0001": "A weaver's two hands at a simple wooden loom, the coloured threads flowing out of the loom and becoming a small landscape with a path and trees.",
-    "c0002": "Two hands holding one brown seed above dark soil, and behind them a large tree drawn in very pale faint lines.",
-    "c0002-1": "A person seen from behind holds an old key and stands before a closed wooden door in a stone archway on a hill, warm light under the door.",
-    "c0003": "A small garden split by a narrow path, neat bright flowers on the left, tall tangled brown weeds on the right, a small gardener on the path seen from behind.",
-    "c0003-1": "A person seen from behind kneels and washes soil from their hands in a clear stream, and fresh green shoots grow on the bank beside them.",
-    "c0003-2": "A person seen from behind looks into a still pond, and the reflection in the water stands taller and straighter than the person.",
-    "c0003-3": "A man sits alone at a bare wooden table in a dim room, a broken chain lying open on the floor, the door beside him standing open to daylight.",
-    "c0003-4": "A field with tall golden corn plants on the left and dark green stinging nettles on the right, a small farmer between them seen from behind.",
-    "c0003-5": "A winding dirt path climbs from shadowed low ground up a gentle hill toward soft morning light, one small walker on it.",
-    "c0003-6": "A traveller seen from behind reaches a high wall of grey rock, and in the wall a narrow way has been patiently cut through to bright sky.",
-    "c0004": "A person standing on a hill in morning sun with arms relaxed, the long shadow behind them bent and old while the person stands upright.",
-    "c0004-1": "A simple room with a large window wide open, a white curtain moving in the breeze, sunlight across the wooden floor, a vase with one fresh flower.",
-    "c0005": "A small sailing boat drifting with a slack sail on a grey sea, one person seen from behind taking hold of the tiller and looking toward a distant lighthouse.",
-    "c0005-1": "A person seen from behind climbs a long straight stone stairway up a green hillside, not looking to either side.",
-    "c0006": "A lone climber on a narrow mountain ridge under a very wide pale sky, the small valley far below.",
-    "c0006-1": "A person seen from behind walks up a mountain path and has set down a heavy sack and old things on the path behind.",
-    "c0007": "A person seated on a hilltop seen from behind, looking at a night sky in which faint lines of a shining city appear among the stars.",
-    "c0007-1": "A small acorn in dark earth in the foreground, and above it the pale faint outline of a huge old oak tree.",
-    "c0008": "A small rowing boat with one resting rower on flat mirror-like water, oars lifted, a grey storm cloud with rain moving away far on the horizon.",
+    "cover": "A young girl with a candle and a gentle thin old ghost with long grey hair, ragged antique clothes and rusty chains seen from behind, side by side, looking at a blossoming almond tree under the moon.",
+    "c0001": "a huge old English manor house among dark pine trees at dusk, one lit window, a single rook flying.",
+    "c0001-1": "An open horse carriage seen from behind with a family and many trunks, driving up a long wooded lane toward an old manor under gathering storm clouds.",
+    "c0001-2": "A boy kneeling on a library floor scrubbing hard at a dark red stain with a bottle of cleaner beside him, an old housekeeper in black throwing up her hands.",
+    "c0002": "A long moonlit corridor where a gentle thin old ghost with long grey hair, ragged antique clothes and rusty chains stands holding his chains, pale and see-through.",
+    "c0002-1": "A practical man in a dressing gown and slippers, seen from behind, politely holding out a small bottle of oil to a surprised thin ghost in heavy chains in a dark corridor.",
+    "c0003": "An old empty suit of armour fallen apart on a stone hall floor, and a thin ghost on a high-backed chair rubbing his sore knees.",
+    "c0003-1": "a gentle thin old ghost with long grey hair, ragged antique clothes and rusty chains sitting at a small desk in a tower room by candlelight, proudly planning, with old costumes hanging on the wall.",
+    "c0003-2": "A thin ghost in the dark recoiling in fright from a tall fake ghost made of a white sheet, a broom and a hollow turnip lantern.",
+    "c0003-3": "A tired thin ghost stands by a window at cold dawn, a small cockerel outside silent on a fence.",
+    "c0004": "a gentle thin old ghost with long grey hair, ragged antique clothes and rusty chains lying weak in an old four-poster bed with medicine bottles, curtains half drawn.",
+    "c0004-1": "A heavy water jug tipping from the top of a half-open bedroom door onto a startled thin ghost holding a candle.",
+    "c0004-2": "A thin ghost fleeing up a narrow stone staircase while two small boys peek from a dark corner below.",
+    "c0005": "A young girl in a simple long dress stands quietly in a doorway, and a sad thin ghost sits at a window looking out at falling autumn leaves.",
+    "c0005-1": "A young girl offers a sandwich to a sad thin ghost sitting on a window seat in an old panelled room.",
+    "c0005-2": "A moonlit quiet garden with soft long grass, a great yew tree and white flowers, a place of deep rest, a nightingale on a branch.",
+    "c0005-3": "A thin ghost leads a young girl by the hand through a secret opening in a wood-panelled wall, a faint light ahead, both seen from behind.",
+    "c0006": "A boy on a pony and a man on horseback searching a wide misty meadow at evening, calling out, seen from far away.",
+    "c0006-1": "An old railway station platform at night with one lantern, a worried father asking a station master.",
+    "c0006-2": "A young girl steps out of a secret panel onto a stair landing at midnight holding a small old jewel casket, pale with light, her family below with candles.",
+    "c0007": "A night funeral procession with a black hearse, black horses and servants carrying lighted torches along a dark avenue of trees.",
+    "c0007-1": "An open old casket of ruby necklaces and jewels on a wooden library table beside a candle.",
+    "c0007-2": "A young bride and groom seen from behind in a quiet churchyard under pine trees, laying roses on an old grave, an almond tree in blossom.",
 }
-CHOICES = 3
+CHOICES = 2
 
 def main():
     account = os.environ.get("CF_ACCOUNT_ID", "").strip()
