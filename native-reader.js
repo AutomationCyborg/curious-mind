@@ -13,7 +13,9 @@ $("theme").onclick=()=>chooseTheme(document.documentElement.dataset.theme==="dar
 $("eyeComfort").onclick=()=>chooseTheme(document.documentElement.dataset.theme==="comfort"?"light":"comfort");
 $("smaller").onclick=()=>{size=Math.max(15,size-1);applySize()};$("larger").onclick=()=>{size=Math.min(29,size+1);applySize()};
 const params=new URLSearchParams(location.search),id=Number(params.get("book"));
-const key=()=> "cm-native-progress-"+id+"-"+book.version;
+const key=()=> "cm-native-progress-"+id;
+// Carry over places saved by earlier releases, which used one key per book version.
+function keepOldPlace(){for(const suffix of ["","-bookmark"]){const k=key()+suffix;if(storage.get(k)!==null)continue;try{const old=Object.keys(localStorage).filter(x=>x.startsWith(key()+"-")&&x.endsWith("-bookmark")===Boolean(suffix)).map(x=>localStorage.getItem(x)).filter(Boolean).sort();if(old.length)storage.set(k,old[old.length-1])}catch{}}}
 // Book-specific backdrop and chapter artwork are data, never embedded in the prose.
 const safeRaster=p=>typeof p==="string"&&/^illustrations\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(webp|png|jpe?g)$/i.test(p);
 function setBackdrop(item){const host=$("bookHero");if(!safeRaster(item?.src))return;const img=document.createElement("img");img.className="backdrop";img.alt="";img.decoding="async";img.onerror=()=>{host.classList.remove("has-art");img.remove()};img.onload=()=>host.classList.add("has-art");img.src="./"+item.src;host.prepend(img)}
@@ -84,6 +86,7 @@ window.addEventListener("popstate",()=>{if(!book)return;const requested=new URLS
  $("title").textContent=book.title;$("author").textContent=book.author;setBackdrop(book.backgroundImage);const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
  for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
  setupBook();
+ keepOldPlace();
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
  }catch(e){book=null;$("chapter").hidden=true;$("content").replaceChildren();$("status").textContent=e.message;$("prev").disabled=$("prevBottom").disabled=$("next").disabled=$("nextBottom").disabled=$("toc").disabled=$("bookmark").disabled=true}})();
 })();
