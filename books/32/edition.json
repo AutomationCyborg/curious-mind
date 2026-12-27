@@ -11,7 +11,7 @@
     "author": "James Allen (1864-1912) was an English writer. Born in Leicester, he left school as a teenager after his father's death and worked for years as a private secretary before turning to writing. He spent his last years quietly in Ilfracombe, on the Devon coast, where he signed the foreword to this book.",
     "book": "A short book, first published in 1903, about one idea: the thoughts we keep shape our character, and our character shapes our circumstances, health, purpose and peace. Allen offers it as a nudge to think for yourself rather than a complete treatise."
   },
-  "audio": {
+  "audioLater": {
     "base": "https://github.com/AutomationCyborg/curious-mind/releases/download/cm-audio-chapters-v1/",
     "voices": [
       {
