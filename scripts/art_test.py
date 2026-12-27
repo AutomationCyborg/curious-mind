@@ -44,7 +44,7 @@ def main():
     failed = []
     for name, scene in PICTURES.items():
         for choice in range(1, CHOICES + 1):
-            body = json.dumps({"prompt": STYLE + scene, "steps": 8}).encode()
+            body = json.dumps({"prompt": STYLE + scene, "steps": 4}).encode()
             request = urllib.request.Request(url, body, {
                 "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
             label = f"{name}_{choice}"
