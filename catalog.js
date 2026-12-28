@@ -227,9 +227,12 @@ window.CURIOUS_BOOKS = [
     "author": "Oscar Wilde",
     "desc": "An American family moves into a haunted English mansion and refuses to react as the ghost expects. A charming comedy with surprising moments of tenderness.",
     "url": "https://www.gutenberg.org/ebooks/14522",
-    "kind": "External reading",
+    "kind": "Illustrated edition",
     "free": true,
-    "audioUrl": "https://librivox.org/the-canterville-ghost-by-oscar-wilde/"
+    "audioUrl": "https://librivox.org/the-canterville-ghost-by-oscar-wilde/",
+    "coverImage": "illustrations/25/cover.webp",
+    "direct": true,
+    "keepAudio": true
   },
   {
     "id": 26,
