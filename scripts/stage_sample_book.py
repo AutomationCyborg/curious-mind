@@ -27,6 +27,9 @@ def paragraphs(chunk):
         if text != "AS A MAN THINKETH":
             yield text
 
+# Opening matter is shown under its own name and is never counted as a chapter.
+FRONT_MATTER = {"foreword", "preface", "introduction", "prologue", "author's note"}
+
 def chapters_from(raw):
     text = raw.decode("utf-8-sig").replace("\r\n", "\n")
     start = re.search(r"(?m)^\*\*\* ?START OF [^\n]*", text)
@@ -44,6 +47,7 @@ def chapters_from(raw):
     if [m.start() for m in marks] != sorted(m.start() for m in marks):
         raise ValueError("Chapter order unexpected")
     chapters = []
+    number = 0
     for i, m in enumerate(marks):
         chunk = body[m.end(): marks[i + 1].start() if i + 1 < len(marks) else len(body)]
         cid = f"c{i + 1:04}"
@@ -54,7 +58,12 @@ def chapters_from(raw):
         leftover = " ".join(expected).replace("AS A MAN THINKETH", "").split()
         if actual != expected and actual != leftover:
             raise ValueError("Text changed in " + HEADINGS[i])
-        chapters.append({"id": cid, "number": i + 1, "title": title_case(HEADINGS[i]), "headerImage": None, "blocks": blocks})
+        front = HEADINGS[i].strip().lower() in FRONT_MATTER
+        number += 0 if front else 1
+        chapter = {"id": cid, "number": 0 if front else number, "title": title_case(HEADINGS[i]), "headerImage": None, "blocks": blocks}
+        if front:
+            chapter["kind"] = "front"
+        chapters.append(chapter)
     return chapters
 
 def anchors(chapter, every=400, tail=150):
@@ -79,7 +88,7 @@ def build():
             key = f"{c['id']}-{k}"
             pictures.append({"afterBlock": block, "src": art + key + ".webp", "alt": meta["art"][key], "width": 1500, "height": 500})
     words = sum(len(b["text"].split()) for c in chapters for b in c["blocks"])
-    digest = hashlib.sha256(raw + (SRC / "edition.json").read_bytes()).hexdigest()
+    digest = hashlib.sha256(raw + (SRC / "edition.json").read_bytes() + b"front-matter-v1").hexdigest()
     return {"schemaVersion": 1, "id": BOOK_ID, "version": digest[:16], "status": "published",
             "title": meta["title"], "author": meta["author"], "about": meta["about"],
             "rights": meta["rights"], "source": {"format": "public-domain-text", "reference": meta["reference"]},
