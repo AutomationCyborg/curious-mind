@@ -290,7 +290,7 @@ window.CURIOUS_BOOKS = [
     "genre": "Personal growth",
     "title": "As a Man Thinketh",
     "author": "James Allen",
-    "desc": "Mindset and reflection. Illustrated edition in eight chapters.",
+    "desc": "Mindset and reflection. Illustrated edition: a foreword and seven chapters.",
     "url": "",
     "kind": "Illustrated edition",
     "free": true,

@@ -58,16 +58,19 @@ function setupBook(){
  player.onerror=()=>{if(player.getAttribute("src"))$("audioStatus").textContent="This chapter has no recording yet. You can still read it."};
  player.onended=()=>{if(index<book.chapters.length-1){draw(index+1,true,"push");playAudio()}};
 }
+// Foreword, preface and similar keep their own name; only real chapters are numbered.
+const numbered=()=>book.chapters.filter(c=>c.kind!=="front");
+const place=c=>c.kind==="front"?c.title:"Chapter "+(numbered().indexOf(c)+1)+" of "+numbered().length;
 function updateBookmark(){if(book)$("bookmark").textContent=storage.get(key()+"-bookmark")===book.chapters[index].id?"Remove bookmark":"Bookmark chapter"}
 function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
- $("chapter").hidden=false;$("chapterLabel").textContent="Chapter "+(i+1)+" of "+book.chapters.length;$("heading").textContent=c.title||"Chapter "+c.number;
+ $("chapter").hidden=false;$("chapterLabel").textContent=c.kind==="front"?"Before chapter one":place(c);$("heading").textContent=c.title||"Chapter "+c.number;
  $("chapterArt").replaceChildren(figure(c.headerImage,"header"));loadAudio(c);$("content").replaceChildren();
  const slots=planSlots(c,book.illustrations);
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
    if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
  $("toc").value=c.id;$("prev").disabled=$("prevBottom").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
  $("endLabel").textContent="End of chapter "+(i+1);$("returnEnd").hidden=i!==book.chapters.length-1;
- $("status").textContent="Chapter "+(i+1)+" of "+book.chapters.length;
+ $("status").textContent=place(c);
  storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);
  if(historyMode==="push"&&url.href!==location.href)history.pushState(null,"",url);else if(historyMode!=="none")history.replaceState(null,"",url);
  updateBookmark();if(focus){$("chapter").focus({preventScroll:true});$("chapter").scrollIntoView({block:"start"})}
@@ -84,7 +87,7 @@ window.addEventListener("popstate",()=>{if(!book)return;const requested=new URLS
  const bytes=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Edition integrity check failed");
  book=JSON.parse(new TextDecoder().decode(bytes));if(book.id!==id||book.version!==entry.version||book.status!=="published"||!book.chapters?.length)throw Error("Edition not approved");
  $("title").textContent=book.title;$("author").textContent=book.author;setBackdrop(book.backgroundImage);const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
- for(const c of book.chapters)$("toc").add(new Option(c.title||"Chapter "+c.number,c.id));
+ for(const c of book.chapters)$("toc").add(new Option(c.kind==="front"||!book.chapters.some(x=>x.kind==="front")?c.title||"Chapter "+c.number:c.number+". "+c.title,c.id));
  setupBook();
  keepOldPlace();
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
