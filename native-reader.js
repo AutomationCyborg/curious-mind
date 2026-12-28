@@ -69,7 +69,7 @@ function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
    if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
  $("toc").value=c.id;$("prev").disabled=$("prevBottom").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
- $("endLabel").textContent="End of chapter "+(i+1);$("returnEnd").hidden=i!==book.chapters.length-1;
+ $("endLabel").textContent="End of "+(c.kind==="front"?c.title:"chapter "+(numbered().indexOf(c)+1));$("prevBottom").textContent=book.chapters[i-1]?.kind==="front"?"Previous: "+book.chapters[i-1].title:"Previous chapter";$("returnEnd").hidden=i!==book.chapters.length-1;
  $("status").textContent=place(c);
  storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);
  if(historyMode==="push"&&url.href!==location.href)history.pushState(null,"",url);else if(historyMode!=="none")history.replaceState(null,"",url);
