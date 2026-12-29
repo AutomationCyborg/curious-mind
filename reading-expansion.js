@@ -603,7 +603,9 @@ window.CURIOUS_BOOKS.push(...[
     "author": "H. G. Wells",
     "genre": "Science & technology",
     "desc": "Two classic science-fiction novels in a combined edition.",
-    "kind": "Find e-book"
+    "kind": "Find e-book",
+    "free": true,
+    "direct": true
   },
   {
     "id": 117,

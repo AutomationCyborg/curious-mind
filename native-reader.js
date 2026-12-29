@@ -60,7 +60,7 @@ function setupBook(){
 }
 // Foreword, preface and similar keep their own name; only real chapters are numbered.
 const numbered=()=>book.chapters.filter(c=>c.kind!=="front");
-const place=c=>c.kind==="front"?c.title:"Chapter "+(numbered().indexOf(c)+1)+" of "+numbered().length;
+const place=c=>c.kind==="front"?c.title:c.part?c.part+": "+(c.partCount?"chapter "+c.partIndex+" of "+c.partCount:c.title):"Chapter "+(numbered().indexOf(c)+1)+" of "+numbered().length;
 // The source text marks italics as _words_: show them in italics, not with the marks.
 function italic(el,text){text.split(/_([^_]+)_/).forEach((part,i)=>{if(!part)return;if(i%2){const em=document.createElement("em");em.textContent=part;el.append(em)}else el.append(part)})}
 function updateBookmark(){if(book)$("bookmark").textContent=storage.get(key()+"-bookmark")===book.chapters[index].id?"Remove bookmark":"Bookmark chapter"}
@@ -71,7 +71,7 @@ function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i
  for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;italic(el,b.text);$("content").append(el);
    if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
  $("toc").value=c.id;$("prev").disabled=$("prevBottom").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
- $("endLabel").textContent="End of "+(c.kind==="front"?c.title:"chapter "+(numbered().indexOf(c)+1));$("prevBottom").textContent=book.chapters[i-1]?.kind==="front"?"Previous: "+book.chapters[i-1].title:"Previous chapter";$("returnEnd").hidden=i!==book.chapters.length-1;
+ $("endLabel").textContent="End of "+(c.kind==="front"?c.title:c.part?c.part+": "+(c.partCount?"chapter "+c.partIndex:c.title):"chapter "+(numbered().indexOf(c)+1));$("prevBottom").textContent=book.chapters[i-1]?.kind==="front"?"Previous: "+book.chapters[i-1].title:"Previous chapter";$("returnEnd").hidden=i!==book.chapters.length-1;
  $("status").textContent=place(c);
  storage.set(key(),c.id);const url=new URL(location.href);url.searchParams.set("chapter",c.id);
  if(historyMode==="push"&&url.href!==location.href)history.pushState(null,"",url);else if(historyMode!=="none")history.replaceState(null,"",url);
@@ -89,7 +89,7 @@ window.addEventListener("popstate",()=>{if(!book)return;const requested=new URLS
  const bytes=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Edition integrity check failed");
  book=JSON.parse(new TextDecoder().decode(bytes));if(book.id!==id||book.version!==entry.version||book.status!=="published"||!book.chapters?.length)throw Error("Edition not approved");
  $("title").textContent=book.title;$("author").textContent=book.author;setBackdrop(book.backgroundImage);const source=$("sourceEdition");if(book.source?.localText==="texts/25.txt"){source.href="./texts/25.txt";source.hidden=false;}if(typeof book.frontMatterText==="string"&&book.frontMatterText.trim()){$("frontMatterText").textContent=book.frontMatterText;$("frontMatter").hidden=false;}document.title=book.title+" | The Curious Mind";
- for(const c of book.chapters)$("toc").add(new Option(c.kind==="front"||!book.chapters.some(x=>x.kind==="front")?c.title||"Chapter "+c.number:c.number+". "+c.title,c.id));
+ for(const c of book.chapters)$("toc").add(new Option(c.part?c.part+" · "+c.title:c.kind==="front"||!book.chapters.some(x=>x.kind==="front")?c.title||"Chapter "+c.number:c.number+". "+c.title,c.id));
  setupBook();
  keepOldPlace();
  const requested=params.get("chapter")||storage.get(key());const i=book.chapters.findIndex(c=>c.id===requested);if(params.has("chapter")&&i<0)throw Error("Chapter not found");draw(Math.max(0,i))
