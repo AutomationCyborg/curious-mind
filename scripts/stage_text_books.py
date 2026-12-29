@@ -41,7 +41,7 @@ def build(folder):
         if part:
             chapter["part"] = part
         chapters.append(chapter)
-        keys = sorted(k for k in alts if k.startswith(cid + "-"))
+        keys = sorted((k for k in alts if k.startswith(cid + "-")), key=lambda k: int(k.split("-")[1]))
         total, seen, n = sum(len(b["text"].split()) for b in blocks), 0, 0
         for b in blocks[:-1]:
             seen += len(b["text"].split())
