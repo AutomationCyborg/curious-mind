@@ -1,0 +1,16 @@
+{
+ "title": "The Picture of Dorian Gray",
+ "author": "Oscar Wilde",
+ "reference": "https://www.gutenberg.org/ebooks/174",
+ "rights": {
+  "status": "public-domain",
+  "publicDistribution": true,
+  "evidence": "https://www.gutenberg.org/ebooks/174; first published 1890-1891; author died 1900."
+ },
+ "headings": "(?m)^(THE PREFACE|CHAPTER \\d+)[ \\t]*$",
+ "about": {
+  "book": "A young man stays young and beautiful while his portrait carries the marks of his life. A Gothic novel about beauty, influence and conscience, published as a book in 1891.",
+  "author": "Oscar Wilde (1854-1900) was an Irish writer, known for his wit. He wrote plays, stories, poems and this novel."
+ },
+ "art": {}
+}
