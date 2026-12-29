@@ -1,0 +1,16 @@
+{
+ "title": "The Time Machine & The Invisible Man",
+ "author": "H. G. Wells",
+ "reference": "https://www.gutenberg.org/ebooks/35 and https://www.gutenberg.org/ebooks/5230",
+ "rights": {
+  "status": "public-domain",
+  "publicDistribution": true,
+  "evidence": "https://www.gutenberg.org/ebooks/35 and /5230; first published 1895 and 1897; author died 1946."
+ },
+ "headings": "(?m)^=== ([^\\n]+)$",
+ "about": {
+  "book": "Two early science-fiction novels. In The Time Machine a traveller sees the far future of humankind. In The Invisible Man a scientist becomes invisible and loses his way.",
+  "author": "H. G. Wells (1866-1946) was an English writer, known for his science fiction and social ideas."
+ },
+ "art": {}
+}
