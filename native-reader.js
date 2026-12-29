@@ -61,12 +61,14 @@ function setupBook(){
 // Foreword, preface and similar keep their own name; only real chapters are numbered.
 const numbered=()=>book.chapters.filter(c=>c.kind!=="front");
 const place=c=>c.kind==="front"?c.title:"Chapter "+(numbered().indexOf(c)+1)+" of "+numbered().length;
+// The source text marks italics as _words_: show them in italics, not with the marks.
+function italic(el,text){text.split(/_([^_]+)_/).forEach((part,i)=>{if(!part)return;if(i%2){const em=document.createElement("em");em.textContent=part;el.append(em)}else el.append(part)})}
 function updateBookmark(){if(book)$("bookmark").textContent=storage.get(key()+"-bookmark")===book.chapters[index].id?"Remove bookmark":"Bookmark chapter"}
 function draw(i,focus=false,historyMode="replace"){if(!book||!Number.isInteger(i)||i<0||i>=book.chapters.length)return;index=i;const c=book.chapters[i];
  $("chapter").hidden=false;$("chapterLabel").textContent=c.kind==="front"?"Before chapter one":place(c);$("heading").textContent=c.title||"Chapter "+c.number;
  $("chapterArt").replaceChildren(figure(c.headerImage,"header"));loadAudio(c);$("content").replaceChildren();
  const slots=planSlots(c,book.illustrations);
- for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;el.textContent=b.text;$("content").append(el);
+ for(const b of c.blocks){const el=document.createElement(b.type==="heading"?"h3":"p");el.className="block";el.id=b.id;italic(el,b.text);$("content").append(el);
    if(slots.has(b.id))$("content").append(figure(slots.get(b.id),"inline",b.id))}
  $("toc").value=c.id;$("prev").disabled=$("prevBottom").disabled=i===0;$("next").disabled=$("nextBottom").disabled=i===book.chapters.length-1;
  $("endLabel").textContent="End of "+(c.kind==="front"?c.title:"chapter "+(numbered().indexOf(c)+1));$("prevBottom").textContent=book.chapters[i-1]?.kind==="front"?"Previous: "+book.chapters[i-1].title:"Previous chapter";$("returnEnd").hidden=i!==book.chapters.length-1;

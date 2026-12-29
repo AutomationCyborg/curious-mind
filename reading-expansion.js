@@ -674,6 +674,7 @@ window.CURIOUS_BOOKS.push(...[
     "kind": "Find e-book",
     "gutenberg": 174,
     "free": true,
+    "direct": true,
     "url": "https://www.gutenberg.org/ebooks/174"
   },
   {
