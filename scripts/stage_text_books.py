@@ -29,14 +29,17 @@ def build(folder):
         blocks = [{"id": f"{cid}-b{j + 1:04}", "type": "paragraph", "text": p} for j, p in enumerate(paragraphs(chunk))]
         if " ".join(b["text"] for b in blocks).split() != chunk.split():
             raise ValueError(f"Book {book_id}: words changed in {m.group(1)}")
-        front = m.group(1).strip().lower() in FRONT
+        part, _, name = m.group(1).strip().rpartition("|")  # "Novel|Chapter title" for combined editions
+        front = name.lower() in FRONT
         number += 0 if front else 1
-        title = m.group(1).strip().title()
+        title = name if part else name.title()
         chapter = {"id": cid, "number": 0 if front else number, "title": "Preface" if title == "The Preface" else title,
                    "headerImage": {"src": art + cid + ".webp", "alt": alts[cid], "width": 1600, "height": 800} if cid in alts else None,
                    "blocks": blocks}
         if front:
             chapter["kind"] = "front"
+        if part:
+            chapter["part"] = part
         chapters.append(chapter)
         keys = sorted(k for k in alts if k.startswith(cid + "-"))
         total, seen, n = sum(len(b["text"].split()) for b in blocks), 0, 0
@@ -44,6 +47,11 @@ def build(folder):
             seen += len(b["text"].split())
             if n < len(keys) and seen >= total * (n + 1) / (len(keys) + 1):
                 pictures.append({"afterBlock": b["id"], "src": art + keys[n] + ".webp", "alt": alts[keys[n]], "width": 1500, "height": 500}); n += 1
+    # Number each novel of a combined edition on its own; an epilogue is named, not numbered.
+    for part in {c["part"] for c in chapters if "part" in c}:
+        own = [c for c in chapters if c.get("part") == part and c["title"] != "Epilogue"]
+        for k, c in enumerate(own, 1):
+            c["partIndex"], c["partCount"] = k, len(own)
     words = sum(len(b["text"].split()) for c in chapters for b in c["blocks"])
     digest = hashlib.sha256((raw + json.dumps(meta, sort_keys=True)).encode()).hexdigest()
     book = {"schemaVersion": 1, "id": book_id, "version": digest[:16], "status": "published", "title": meta["title"],
