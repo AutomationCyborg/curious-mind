@@ -4,14 +4,10 @@ import base64, json, os, pathlib, sys, urllib.error, urllib.request
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
 STYLE = ("Loose hand-drawn ink sketch with soft watercolour washes on warm cream paper, "
          "simple composition, much empty paper around the subject, muted colours, "
-         "low wide horizontal composition across the middle, quiet and poetic, faces hidden or turned away, clean blank paper in all corners and along the bottom edge. ")
-# Book 123: The Picture of Dorian Gray (three samples for approval)
-PICTURES = {
-    "cover": "An artist's studio with a large portrait on an easel seen from behind, and a young man with golden curls in a dark blue velvet coat of the 1890s standing before it seen from behind, roses in a vase.",
-    "c0002": "A sunlit studio with an easel, lilac and roses by an open garden door, a painter in a smock seen from behind at work.",
-    "c0003-1": "In a quiet garden a young man with golden curls in a dark blue velvet coat of the 1890s sits on a bench seen from behind beside an older gentleman in a top hat, a bee on a lilac branch.",
-}
-CHOICES = 2
+         "low wide horizontal composition across the middle, quiet and poetic, faces hidden or turned away, clean blank paper in all corners and along the bottom edge. No writing, no signature, no watermark. ")
+# Picture list: one entry per place in the book. Edit the file, not this script.
+PICTURES = json.loads((pathlib.Path(__file__).resolve().parents[1] / "books/123/prompts.json").read_text(encoding="utf-8"))
+CHOICES = 1
 
 def main():
     account = os.environ.get("CF_ACCOUNT_ID", "").strip()
