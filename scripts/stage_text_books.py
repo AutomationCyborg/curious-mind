@@ -30,9 +30,9 @@ def build(folder):
         if " ".join(b["text"] for b in blocks).split() != chunk.split():
             raise ValueError(f"Book {book_id}: words changed in {m.group(1)}")
         part, _, name = m.group(1).strip().rpartition("|")  # "Novel|Chapter title" for combined editions
-        front = name.lower() in FRONT or name.lower().startswith("introduction")
+        front = name.lower() in FRONT or name.lower().startswith("introduction") or name in meta.get("front", [])
         number += 0 if front else 1
-        title = name if part else re.sub(r"(?<=^Chapter )[ivxl]+$", lambda n: n[0].upper(), name.title(), flags=re.I)
+        title = name if part or not name.isupper() else re.sub(r"(?<=^Chapter )[ivxl]+$", lambda n: n[0].upper(), name.title(), flags=re.I)
         chapter = {"id": cid, "number": 0 if front else number, "title": "Preface" if title == "The Preface" else title,
                    "headerImage": {"src": art + cid + ".webp", "alt": alts[cid], "width": 1600, "height": 800} if cid in alts else None,
                    "blocks": blocks}
