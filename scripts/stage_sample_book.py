@@ -109,3 +109,5 @@ def stage(out=pathlib.Path("_site")):
 
 if __name__ == "__main__":
     stage()
+    import stage_text_books
+    stage_text_books.stage()

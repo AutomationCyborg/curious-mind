@@ -20,6 +20,9 @@ def illustrate(book):
             seen+=len(b["text"].split())
             if n<len(keys) and seen>=total*(n+1)/(len(keys)+1):
                 book["illustrations"].append({"afterBlock":b["id"],"src":art+keys[n]+".webp","alt":alts[keys[n]],"width":1500,"height":500});n+=1
+    # The plain-text source writes the pound sign as a capital L.
+    for c in book["chapters"]:
+        for b in c["blocks"]:b["text"]=re.sub(r"\bL(?=\d)","\u00a3",b["text"])
     book["about"]=meta["about"];book["backgroundImage"]={"src":art+"cover.webp"}
 def build(raw):
     text=raw.decode("utf-8-sig").replace("\r\n","\n")
@@ -45,7 +48,7 @@ def build(raw):
     count=sum(len(b["text"].split()) for c in chapters for b in c["blocks"])
     if not 10000<=count<=13500:raise ValueError("Unexpected complete-story word count")
     digest=hashlib.sha256(raw).hexdigest()
-    book={"schemaVersion":1,"id":BOOK_ID,"version":hashlib.sha256((digest+":classic-native-v2-pictures").encode()).hexdigest()[:16],"status":"published","title":"The Canterville Ghost","author":"Oscar Wilde","edition":"1906 edition, illustrated by Wallace Goldsmith; native text","rights":{"status":"public-domain","publicDistribution":True,"evidence":"https://www.gutenberg.org/ebooks/14522; author died 1900. Preserve Gutenberg source and license; observe local copyright law."},"source":{"format":"public-domain-text","sha256":digest,"reference":"https://www.gutenberg.org/ebooks/14522","localText":"texts/25.txt"},"frontMatterText":front,"wordCount":count,"minutes":(count+219)//220,"chapters":chapters,"illustrations":[],"validation":{"textComparison":"exact normalized source reconstruction","unresolved":0,"chapterCount":7}}
+    book={"schemaVersion":1,"id":BOOK_ID,"version":hashlib.sha256((digest+":classic-native-v3-pictures").encode()).hexdigest()[:16],"status":"published","title":"The Canterville Ghost","author":"Oscar Wilde","edition":"1906 edition, illustrated by Wallace Goldsmith; native text","rights":{"status":"public-domain","publicDistribution":True,"evidence":"https://www.gutenberg.org/ebooks/14522; author died 1900. Preserve Gutenberg source and license; observe local copyright law."},"source":{"format":"public-domain-text","sha256":digest,"reference":"https://www.gutenberg.org/ebooks/14522","localText":"texts/25.txt"},"frontMatterText":front,"wordCount":count,"minutes":(count+219)//220,"chapters":chapters,"illustrations":[],"validation":{"textComparison":"exact normalized source reconstruction","unresolved":0,"chapterCount":7}}
     illustrate(book)
     return book
 def stage(out=pathlib.Path("_site")):
