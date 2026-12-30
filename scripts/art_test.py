@@ -1,6 +1,7 @@
 """Collect the Hound pictures from the link-shared Drive folder, fit them to 1500x500 and make preview sheets. Does not touch the website."""
-import html, io, pathlib, re, subprocess, sys, time, urllib.request
+import html, io, pathlib, re, site, subprocess, sys, time, urllib.request
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "Pillow", "numpy"], check=True)
+sys.path.append(site.getusersitepackages())
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
