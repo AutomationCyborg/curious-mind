@@ -743,3 +743,15 @@ for(const [id,desc] of Object.entries({
 })){const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)b.desc=desc;}
 Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===81),{editionLabel:'Bonus novella'});
 Object.assign(window.CURIOUS_BOOKS.find(b=>b.id===112),{language:'es',editionLabel:'Spanish edition'});
+// Books with a finished illustrated edition: show the cover picture and open the reader directly.
+Object.entries({
+ "114": "The five Bennet sisters, two new neighbours and many first opinions that turn out to be wrong. A story of love, money and manners in the English countryside, first published in 1813.",
+ "115": "Four women who do not know each other rent a small castle in Italy for one month. The sun and the flowers slowly change them. First published in 1922.",
+ "116": "Two early science-fiction novels. In The Time Machine a traveller sees the far future of humankind. In The Invisible Man a scientist becomes invisible and loses his way.",
+ "117": "A short book on how rulers get power and keep it, written in 1513 and translated into English by W. K. Marriott. This edition also has two shorter works by the same writer.",
+ "118": "Socrates and his friends ask what justice is, and build an ideal city in words to find the answer. Ten books. This is the English translation by Benjamin Jowett.",
+ "119": "A young English lawyer visits a strange count in Transylvania, and soon his friends at home are in danger. Told through diaries and letters, first published in 1897.",
+ "120": "A red-haired shopkeeper gets a strange, easy job that suddenly ends. Sherlock Holmes sees that something bigger hides behind it. First published in 1891.",
+ "122": "Charles Pooter, a clerk in London, writes down the small events of his home, his work and his friends. A comic novel about ordinary life, published as a book in 1892.",
+ "123": "A young man stays young and beautiful while his portrait carries the marks of his life. A Gothic novel about beauty, influence and conscience, published as a book in 1891."
+}).forEach(([id,desc])=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)Object.assign(b,{desc,coverImage:'illustrations/'+id+'/cover.webp',free:true,direct:true});});
