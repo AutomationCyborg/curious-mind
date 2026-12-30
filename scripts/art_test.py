@@ -6,7 +6,7 @@ STYLE = ("Loose hand-drawn ink sketch with soft watercolour washes on warm cream
          "simple composition, much empty paper around the subject, muted colours, "
          "low wide horizontal composition across the middle, quiet and poetic, faces hidden or turned away, clean blank paper in all corners and along the bottom edge. No writing, no signature, no watermark. ")
 # Picture list: one entry per place in the book. Edit the file, not this script.
-PICTURES = json.loads((pathlib.Path(__file__).resolve().parents[1] / "books/120/prompts.json").read_text(encoding="utf-8"))
+PICTURES = json.loads((pathlib.Path(__file__).resolve().parents[1] / "books/118/prompts.json").read_text(encoding="utf-8"))
 CHOICES = 1
 
 def main():
