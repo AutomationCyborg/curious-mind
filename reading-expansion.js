@@ -754,4 +754,6 @@ Object.entries({
  "120": "A red-haired shopkeeper gets a strange, easy job that suddenly ends. Sherlock Holmes sees that something bigger hides behind it. First published in 1891.",
  "122": "Charles Pooter, a clerk in London, writes down the small events of his home, his work and his friends. A comic novel about ordinary life, published as a book in 1892.",
  "123": "A young man stays young and beautiful while his portrait carries the marks of his life. A Gothic novel about beauty, influence and conscience, published as a book in 1891."
-}).forEach(([id,desc])=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)Object.assign(b,{desc,coverImage:'illustrations/'+id+'/cover.webp',free:true,direct:true});});
+}).forEach(([id,desc])=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)Object.assign(b,{desc,coverImage:'illustrations/cover-'+id+'.webp',free:true,direct:true});});
+// Older illustrated editions use the same new cover style.
+[25,32].forEach(id=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===id);if(b)b.coverImage='illustrations/cover-'+id+'.webp';});
