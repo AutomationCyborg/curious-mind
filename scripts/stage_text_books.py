@@ -45,7 +45,8 @@ def build(folder):
         total, seen, n = sum(len(b["text"].split()) for b in blocks), 0, 0
         for b in blocks[:-1]:
             seen += len(b["text"].split())
-            if n < len(keys) and seen >= total * (n + 1) / (len(keys) + 1):
+            # A picture belongs to part n of the chapter, so it goes where that part starts.
+            if n < len(keys) and seen >= total * n / len(keys):
                 pictures.append({"afterBlock": b["id"], "src": art + keys[n] + ".webp", "alt": alts[keys[n]], "width": 1500, "height": 500}); n += 1
     # Number each novel of a combined edition on its own; an epilogue is named, not numbered.
     for part in {c["part"] for c in chapters if "part" in c}:
@@ -53,7 +54,7 @@ def build(folder):
         for k, c in enumerate(own, 1):
             c["partIndex"], c["partCount"] = k, len(own)
     words = sum(len(b["text"].split()) for c in chapters for b in c["blocks"])
-    digest = hashlib.sha256((raw + json.dumps(meta, sort_keys=True)).encode()).hexdigest()
+    digest = hashlib.sha256((raw + json.dumps(meta, sort_keys=True) + "picture-at-part-start").encode()).hexdigest()
     book = {"schemaVersion": 1, "id": book_id, "version": digest[:16], "status": "published", "title": meta["title"],
             "author": meta["author"], "about": meta["about"], "rights": meta["rights"],
             "source": {"format": "public-domain-text", "reference": meta["reference"]},
