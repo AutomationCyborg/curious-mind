@@ -5,8 +5,8 @@ sys.path.append(site.getusersitepackages())
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-FOLDER = "1IvqELQZmROHRm1jdG4rkh2NPuZsA6x4Y"  # ChatGPT Earnest
-NAMES = ["cover"] + [f"c{c:04}{s}" for c, n in ((2, 16), (3, 20), (4, 11)) for s in [""] + [f"-{k}" for k in range(1, n + 1)]]
+FOLDER = "1PySDMPrhaEi1GSr8CVGV2JiQVhwhe_zt"  # ChatGPT Boat
+NAMES = ["cover", "c0002", "c0002-1", "c0002-2", "c0002-5"]  # test set
 BG = (251, 248, 240)
 
 def get(url):
