@@ -689,6 +689,19 @@ window.CURIOUS_BOOKS.push(...[
     "gutenberg": 1184,
     "free": true,
     "url": "https://www.gutenberg.org/ebooks/1184"
+  },
+  {
+    "id": 125,
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "genre": "Thriller & mystery",
+    "desc": "An old family legend speaks of a huge hound on the moor. When Sir Charles Baskerville dies, Sherlock Holmes and Dr. Watson must protect his heir. First published as a book in 1902.",
+    "kind": "Find e-book",
+    "coverImage": "illustrations/cover-125.webp",
+    "gutenberg": 2852,
+    "free": true,
+    "direct": true,
+    "url": "https://www.gutenberg.org/ebooks/2852"
   }
 ]);
 
