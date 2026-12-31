@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 FOLDER = "1PySDMPrhaEi1GSr8CVGV2JiQVhwhe_zt"  # ChatGPT Boat
-NAMES = ["cover", "c0002", "c0002-1", "c0002-2", "c0002-5"]  # test set
+NAMES = ["cover"] + [f"c{c:04}{s}" for c, n in zip(range(2, 21), (9, 6, 7, 10, 8, 10, 8, 10, 10, 9, 10, 11, 11, 10, 13, 3, 7, 6, 9)) for s in [""] + [f"-{k}" for k in range(1, n + 1)]]
 BG = (251, 248, 240)
 
 def get(url):
