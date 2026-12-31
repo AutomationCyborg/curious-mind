@@ -770,3 +770,5 @@ Object.entries({
 }).forEach(([id,desc])=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===Number(id));if(b)Object.assign(b,{desc,coverImage:'illustrations/cover-'+id+'.webp',free:true,direct:true});});
 // Older illustrated editions use the same new cover style.
 [25,32].forEach(id=>{const b=window.CURIOUS_BOOKS.find(x=>x.id===id);if(b)b.coverImage='illustrations/cover-'+id+'.webp';});
+// The Importance of Being Earnest: illustrated edition on the existing card (same id, so saved shelves stay).
+{const b=window.CURIOUS_BOOKS.find(x=>x.id===23);if(b)Object.assign(b,{desc:'Two young men each invent a second life to escape their duties, and both fall in love under the name of Ernest. A comedy in three acts, first performed in 1895.',kind:'Find e-book',coverImage:'illustrations/cover-23.webp',free:true,direct:true});}
