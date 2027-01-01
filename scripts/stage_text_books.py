@@ -48,6 +48,8 @@ def build(folder):
             # A picture belongs to part n of the chapter, so it goes where that part starts.
             if n < len(keys) and seen >= total * n / len(keys):
                 pictures.append({"afterBlock": b["id"], "src": art + keys[n] + ".webp", "alt": alts[keys[n]], "width": 1500, "height": 500}); n += 1
+        if n == len(keys) - 1 and blocks:  # a very long paragraph passed two parts: the last picture ends the chapter
+            pictures.append({"afterBlock": blocks[-1]["id"], "src": art + keys[n] + ".webp", "alt": alts[keys[n]], "width": 1500, "height": 500})
     # Number each novel of a combined edition on its own; an epilogue is named, not numbered.
     for part in {c["part"] for c in chapters if "part" in c}:
         own = [c for c in chapters if c.get("part") == part and c["title"] != "Epilogue"]
