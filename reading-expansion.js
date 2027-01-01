@@ -776,3 +776,5 @@ Object.entries({
 {const b=window.CURIOUS_BOOKS.find(x=>x.id===22);if(b)Object.assign(b,{desc:'Three friends and a dog take a boat up the Thames for their health. A comic story of small mishaps and long digressions.',kind:'Find e-book',coverImage:'illustrations/cover-22.webp',free:true,direct:true});}
 // The Phantom of the Opera: illustrated edition on the existing card.
 {const b=window.CURIOUS_BOOKS.find(x=>x.id===76);if(b)Object.assign(b,{desc:'A hidden figure haunts the Paris Opera House and teaches a young singer. A story of mystery and romance.',kind:'Find e-book',coverImage:'illustrations/cover-76.webp',free:true,direct:true});}
+// Wuthering Heights: illustrated edition on the existing card.
+{const b=window.CURIOUS_BOOKS.find(x=>x.id===74);if(b)Object.assign(b,{desc:'A deep love on the Yorkshire moors shapes two families for two generations.',kind:'Find e-book',coverImage:'illustrations/cover-74.webp',free:true,direct:true});}
