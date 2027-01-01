@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 FOLDER = "1ATWrU96K9M7-r35LA2uR5WdTu7_ZZwjB"  # ChatGPT Wuthering
-NAMES = ["cover", "c0001", "c0001-1", "c0001-2", "c0001-3"]  # test set
+NAMES = ["cover"] + [f"c{c:04}{s}" for c, n in zip(range(1, 35), (5, 8, 12, 7, 4, 6, 10, 8, 15, 16, 10, 12, 11, 8, 8, 4, 17, 9, 4, 5, 16, 6, 7, 10, 4, 4, 11, 7, 6, 6, 5, 10, 8, 11)) for s in [""] + [f"-{k}" for k in range(1, n + 1)]]
 BG = (251, 248, 240)
 
 def get(url):
