@@ -778,3 +778,6 @@ Object.entries({
 {const b=window.CURIOUS_BOOKS.find(x=>x.id===76);if(b)Object.assign(b,{desc:'A hidden figure haunts the Paris Opera House and teaches a young singer. A story of mystery and romance.',kind:'Find e-book',coverImage:'illustrations/cover-76.webp',free:true,direct:true});}
 // Wuthering Heights: illustrated edition on the existing card.
 {const b=window.CURIOUS_BOOKS.find(x=>x.id===74);if(b)Object.assign(b,{desc:'A deep love on the Yorkshire moors shapes two families for two generations.',kind:'Find e-book',coverImage:'illustrations/cover-74.webp',free:true,direct:true});}
+
+// The Art of War: illustrated edition on the existing card.
+{const b=window.CURIOUS_BOOKS.find(x=>x.id===46);if(b){Object.assign(b,{desc:'Sun Tzu on strategy: plan with care, know yourself and win without a fight.',kind:'Find e-book',coverImage:'illustrations/cover-46.webp',free:true,direct:true});delete b.audioUrl;}}
