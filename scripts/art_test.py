@@ -5,8 +5,8 @@ sys.path.append(site.getusersitepackages())
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-FOLDER = "1ATWrU96K9M7-r35LA2uR5WdTu7_ZZwjB"  # ChatGPT Wuthering
-NAMES = ["cover"] + [f"c{c:04}{s}" for c, n in zip(range(1, 35), (5, 8, 12, 7, 4, 6, 10, 8, 15, 16, 10, 12, 11, 8, 8, 4, 17, 9, 4, 5, 16, 6, 7, 10, 4, 4, 11, 7, 6, 6, 5, 10, 8, 11)) for s in [""] + [f"-{k}" for k in range(1, n + 1)]]
+FOLDER = "1nt5vbBdRAj47393G2S95oHUWiijxcf2Q"  # ChatGPT Art of War
+NAMES = ["cover", "c0001", "c0001-1", "c0001-2", "c0002", "c0002-1", "c0003", "c0003-1", "c0003-2", "c0004", "c0004-1", "c0005", "c0005-1", "c0005-2", "c0006", "c0006-1", "c0006-2", "c0006-3", "c0007", "c0007-1", "c0007-2", "c0008", "c0008-1", "c0009", "c0009-1", "c0009-2", "c0009-3", "c0010", "c0010-1", "c0010-2", "c0011", "c0011-1", "c0011-2", "c0011-3", "c0011-4", "c0011-5", "c0012", "c0012-1", "c0013", "c0013-1", "c0013-2"]
 BG = (251, 248, 240)
 
 def get(url):
