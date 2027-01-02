@@ -5,8 +5,9 @@ sys.path.append(site.getusersitepackages())
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-FOLDER = "1nt5vbBdRAj47393G2S95oHUWiijxcf2Q"  # ChatGPT Art of War
-NAMES = ["cover", "c0001", "c0001-1", "c0001-2", "c0002", "c0002-1", "c0003", "c0003-1", "c0003-2", "c0004", "c0004-1", "c0005", "c0005-1", "c0005-2", "c0006", "c0006-1", "c0006-2", "c0006-3", "c0007", "c0007-1", "c0007-2", "c0008", "c0008-1", "c0009", "c0009-1", "c0009-2", "c0009-3", "c0010", "c0010-1", "c0010-2", "c0011", "c0011-1", "c0011-2", "c0011-3", "c0011-4", "c0011-5", "c0012", "c0012-1", "c0013", "c0013-1", "c0013-2"]
+FOLDER = "1VFdCR7kJFlWReO8Q-38qDOR8pDIg1SL3"  # ChatGPT Jane Eyre
+KS = [5,7,8,15,12,7,9,7,8,11,16,10,10,12,12,9,20,15,9,14,22,7,10,18,12,11,28,17,11,9,8,11,12,23,11,10,19,5]  # inline pictures per chapter
+NAMES = ["cover"] + [n for c, k in enumerate(KS, 1) for n in ["c%04d" % c] + ["c%04d-%d" % (c, i) for i in range(1, k + 1)]]
 BG = (251, 248, 240)
 
 def get(url):
