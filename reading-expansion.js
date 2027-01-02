@@ -781,3 +781,6 @@ Object.entries({
 
 // The Art of War: illustrated edition on the existing card.
 {const b=window.CURIOUS_BOOKS.find(x=>x.id===46);if(b){Object.assign(b,{desc:'Sun Tzu on strategy: plan with care, know yourself and win without a fight.',kind:'Find e-book',coverImage:'illustrations/cover-46.webp',free:true,direct:true});delete b.audioUrl;}}
+
+// Jane Eyre: illustrated edition on the existing card.
+{const b=window.CURIOUS_BOOKS.find(x=>x.id===75);if(b)Object.assign(b,{desc:'An orphan governess fights for love and self-respect in a house with a hidden secret.',kind:'Find e-book',coverImage:'illustrations/cover-75.webp',free:true,direct:true});}
